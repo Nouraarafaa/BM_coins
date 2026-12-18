@@ -36,7 +36,7 @@ export const HeroSection: React.FC = () => {
               className="text-xs font-bold text-[#F5F7FA]"
             />
             <span className="hidden sm:inline text-[11px] text-electric-teal font-mono">
-              Â· Real-Time Pricing
+              · Real-Time Pricing
             </span>
           </div>
 

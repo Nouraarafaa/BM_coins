@@ -193,7 +193,7 @@ const ProductPageInner: React.FC<{ slug: string | undefined }> = ({ slug }) => {
 
             <div className="absolute right-5 top-5 z-20 inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-obsidian/85 px-3 py-1 text-[11px] text-sterling/80">
               <ZoomIn className="size-3.5 text-electric-teal" />
-              <span>{zoomActive ? '2.1Ã— Macro' : 'Hover to zoom'}</span>
+              <span>{zoomActive ? '2.1× Macro' : 'Hover to zoom'}</span>
             </div>
 
             {activeView === 'obverse' ? (
@@ -225,7 +225,7 @@ const ProductPageInner: React.FC<{ slug: string | undefined }> = ({ slug }) => {
                   {product.purity} Fine Silver
                 </span>
                 <span className="mt-3 font-mono text-[11px] text-sterling/70">
-                  {product.brand} Â· {product.year}
+                  {product.brand} · {product.year}
                 </span>
               </div>
             )}
@@ -289,7 +289,7 @@ const ProductPageInner: React.FC<{ slug: string | undefined }> = ({ slug }) => {
           <div>
             <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-electric-teal">
               <span>{product.brand}</span>
-              <span>Â·</span>
+              <span>·</span>
               <span>{product.year}</span>
             </div>
 
@@ -362,7 +362,7 @@ const ProductPageInner: React.FC<{ slug: string | undefined }> = ({ slug }) => {
                 </span>
                 <span className="font-semibold text-bright-silver">
                   {activeTier
-                    ? `${activeTier.minQty}${activeTier.maxQty ? `â€“${activeTier.maxQty}` : '+'}`
+                    ? `${activeTier.minQty}${activeTier.maxQty ? `–${activeTier.maxQty}` : '+'}`
                     : 'Standard'}
                 </span>
               </div>
@@ -415,7 +415,7 @@ const ProductPageInner: React.FC<{ slug: string | undefined }> = ({ slug }) => {
                         : 'border-white/10 bg-[#141720] text-sterling hover:border-white/25'
                     }`}
                   >
-                    Ã—{preset}
+                    ×{preset}
                   </button>
                 ))}
               </div>
@@ -439,7 +439,7 @@ const ProductPageInner: React.FC<{ slug: string | undefined }> = ({ slug }) => {
                 ) : (
                   <>
                     <ShoppingBag className="size-4" />
-                    <span>Add {safeQty} to Cart Â· {formatUsd(lineTotal)}</span>
+                    <span>Add {safeQty} to Cart · {formatUsd(lineTotal)}</span>
                   </>
                 )}
               </button>
@@ -489,7 +489,7 @@ const ProductPageInner: React.FC<{ slug: string | undefined }> = ({ slug }) => {
               to="/"
               className="text-xs font-semibold text-electric-teal hover:underline"
             >
-              View All Bullion â†’
+              View All Bullion →
             </Link>
           </div>
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">

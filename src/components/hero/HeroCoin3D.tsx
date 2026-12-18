@@ -125,7 +125,7 @@ export const HeroCoin3D: React.FC = () => {
                 </span>
                 <div className="my-3 h-px w-24 bg-white/15" />
                 <span className="font-mono text-[10px] text-sterling/65">
-                  31.1035 GRAMS Â· XAG
+                  31.1035 GRAMS · XAG
                 </span>
                 <span className="mt-1 font-mono text-[10px] text-sterling/50">
                   SERIAL #BM-2026-001
@@ -143,7 +143,7 @@ export const HeroCoin3D: React.FC = () => {
         className="mt-5 inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-graphite/80 px-3.5 py-1.5 text-[11px] font-medium text-sterling hover:border-electric-teal/40 hover:text-[#F5F7FA] transition cursor-pointer"
       >
         <RefreshCw className="size-3 text-electric-teal" />
-        Move cursor to tilt Â· Click coin to flip
+        Move cursor to tilt · Click coin to flip
       </button>
     </div>
   );

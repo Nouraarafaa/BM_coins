@@ -39,7 +39,7 @@ export const Footer: React.FC = () => {
         </div>
 
         <div className="mt-8 flex flex-col gap-2 border-t border-white/8 pt-5 text-[11px] text-sterling/50 sm:flex-row sm:items-center sm:justify-between">
-          <span>Â© 2026 BMcoins Â· USD ($)</span>
+          <span>© 2026 BMcoins · USD ($)</span>
           <span>Shipping &amp; state tax confirmed directly by our sales desk.</span>
         </div>
       </div>

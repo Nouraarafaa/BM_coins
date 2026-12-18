@@ -111,7 +111,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
         </div>
         {showTagline && (
           <span className="mt-1 text-[10px] uppercase tracking-[0.2em] text-sterling/70">
-            Real Silver Â· Live Spot
+            Real Silver · Live Spot
           </span>
         )}
       </div>

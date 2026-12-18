@@ -122,7 +122,7 @@ export const LiveSpotWidget: React.FC = () => {
           <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
             <div>
               <div className="text-xs text-sterling/70 font-mono">
-                {activePoint ? activePoint.label : 'Live'} Â· XAG/USD
+                {activePoint ? activePoint.label : 'Live'} · XAG/USD
               </div>
               <div className="mt-0.5 flex items-baseline gap-3">
                 <RollingNumber
@@ -130,7 +130,7 @@ export const LiveSpotWidget: React.FC = () => {
                   className="text-2xl sm:text-3xl font-bold text-[#F5F7FA]"
                 />
                 <span className="text-xs font-mono text-sterling/65">
-                  Range: {formatUsd(minVal)} â€“ {formatUsd(maxVal)}
+                  Range: {formatUsd(minVal)} – {formatUsd(maxVal)}
                 </span>
               </div>
             </div>
@@ -358,7 +358,7 @@ export const LiveSpotWidget: React.FC = () => {
               />
             </div>
             <p className="mt-1.5 text-[11px] text-sterling/60 font-mono">
-              Formula: Spot ({formatUsd(spot.priceUsdOz)}) Ã— {weightInOz.toFixed(3)} oz Ã— {calcPurity}
+              Formula: Spot ({formatUsd(spot.priceUsdOz)}) × {weightInOz.toFixed(3)} oz × {calcPurity}
             </p>
           </div>
         </motion.div>

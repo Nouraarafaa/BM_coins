@@ -95,7 +95,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, index = 0 }) 
         {/* Minimal Header Row */}
         <div className="relative z-10 flex items-center justify-between gap-2">
           <span className="font-mono text-[11px] font-medium text-sterling/75">
-            {formatWeightLabel(product.weight, product.weightUnit)} Â· {product.purity}
+            {formatWeightLabel(product.weight, product.weightUnit)} · {product.purity}
           </span>
 
           {product.isBestSeller && (
