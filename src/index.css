@@ -1,0 +1,108 @@
+@import "tailwindcss";
+
+@theme {
+  --color-obsidian: #0B0D12;
+  --color-graphite: #1A1D24;
+  --color-graphite-elevated: #222630;
+  --color-sterling: #C0C6CF;
+  --color-bright-silver: #E9EDF2;
+  --color-electric-teal: #2DE1C2;
+  --color-spot-up: #22C55E;
+  --color-spot-down: #EF4444;
+
+  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #0B0D12;
+    color: #E9EDF2;
+    font-family: var(--font-sans);
+  }
+
+  body {
+    overflow-x: hidden;
+    background-color: #0B0D12;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* PRD Section 7.0 Metallic Gradient */
+.silver-gradient-text {
+  background: linear-gradient(135deg, #8E949C 0%, #E9EDF2 45%, #9AA1AA 62%, #F5F7FA 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.silver-gradient-bg {
+  background: linear-gradient(135deg, #8E949C 0%, #E9EDF2 45%, #9AA1AA 62%, #F5F7FA 100%);
+}
+
+.silver-border-glow {
+  box-shadow:
+    inset 0 1px 0 0 rgba(233, 237, 242, 0.14),
+    0 20px 50px -20px rgba(0, 0, 0, 0.85);
+}
+
+/* Subtle metallic grid backdrop */
+.obsidian-grid {
+  background-image:
+    radial-gradient(circle at 50% 0%, rgba(45, 225, 194, 0.08), transparent 55%),
+    linear-gradient(to right, rgba(192, 198, 207, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(192, 198, 207, 0.04) 1px, transparent 1px);
+  background-size: 100% 100%, 48px 48px, 48px 48px;
+}
+
+/* Silver shimmer sweep for hover & skeletons */
+@keyframes silver-shimmer {
+  0% {
+    transform: translateX(-120%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-20deg);
+  }
+}
+
+.animate-silver-shimmer {
+  animation: silver-shimmer 2.4s ease-in-out infinite;
+}
+
+/* Custom sleek scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #0B0D12;
+}
+::-webkit-scrollbar-thumb {
+  background: #262A34;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #404656;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
