@@ -96,7 +96,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
         <div className="absolute -inset-1 rounded-full bg-electric-teal/20 blur-md opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
         <BrandCoinMark
           size={compact ? 36 : 42}
-          className="relative transition-transform duration-500 group-hover:rotate-15 group-hover:scale-105"
+          className="relative transition-transform duration-500 group-hover:rotate-15 group-hover:scale-105 drop-shadow-sm"
         />
       </div>
       <div className="flex flex-col leading-none">
@@ -104,13 +104,13 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
           <span className="text-xl sm:text-[22px] font-bold silver-gradient-text">
             BM
           </span>
-          <span className="text-xl sm:text-[22px] font-semibold text-bright-silver">
+          <span className="text-xl sm:text-[22px] font-semibold text-slate-900">
             coins
           </span>
           <span className="ml-1 inline-block size-1.5 rounded-full bg-electric-teal" />
         </div>
         {showTagline && (
-          <span className="mt-1 text-[10px] uppercase tracking-[0.2em] text-sterling/70">
+          <span className="mt-1 text-[10px] uppercase tracking-[0.2em] text-slate-500">
             Real Silver · Live Spot
           </span>
         )}

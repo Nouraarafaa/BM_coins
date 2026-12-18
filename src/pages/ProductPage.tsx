@@ -10,7 +10,6 @@ import {
   Plus,
   ShieldCheck,
   ShoppingBag,
-  Sparkles,
   ZoomIn,
 } from 'lucide-react';
 import { BullionArtwork } from '../components/bullion/BullionArtwork';
@@ -57,15 +56,15 @@ const ProductPageInner: React.FC<{ slug: string | undefined }> = ({ slug }) => {
   if (!product) {
     return (
       <div className="mx-auto max-w-4xl px-4 py-24 text-center sm:px-6">
-        <h1 className="font-display text-3xl font-bold text-[#F5F7FA]">
+        <h1 className="font-display text-3xl font-bold text-slate-900">
           Bullion product not found
         </h1>
-        <p className="mt-2 text-sm text-sterling/70">
+        <p className="mt-2 text-sm text-slate-500">
           This silver item may have been moved or is no longer active.
         </p>
         <Link
           to="/"
-          className="mt-6 inline-flex items-center gap-2 rounded-full silver-gradient-bg px-6 py-3 text-xs font-bold text-obsidian"
+          className="mt-6 inline-flex items-center gap-2 rounded-full silver-gradient-bg px-6 py-3 text-xs font-bold text-white"
         >
           <ArrowLeft className="size-4" />
           Back to Storefront
@@ -82,16 +81,14 @@ const ProductPageInner: React.FC<{ slug: string | undefined }> = ({ slug }) => {
   );
 
   const safeQty = Math.max(1, quantity);
-  const { unitPrice, meltValue, premiumApplied, activeTier } =
-    calculateProductUnitPrice(
-      product,
-      spot.priceUsdOz,
-      safeQty,
-      spot.globalMarkupPercent
-    );
+  const { unitPrice, premiumApplied } = calculateProductUnitPrice(
+    product,
+    spot.priceUsdOz,
+    safeQty,
+    spot.globalMarkupPercent
+  );
   const lineTotal = unitPrice * safeQty;
   const lowestOverSpot = getLowestPremiumOverSpot(product, spot.priceUsdOz);
-  const troyOzTotal = convertToTroyOz(product.weight, product.weightUnit) * safeQty;
 
   const relatedProducts = products
     .filter((p) => p.id !== product.id && p.categorySlug === product.categorySlug)
@@ -148,19 +145,19 @@ const ProductPageInner: React.FC<{ slug: string | undefined }> = ({ slug }) => {
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12">
       {/* Breadcrumb */}
-      <nav className="mb-6 flex flex-wrap items-center gap-2 text-xs text-sterling/70">
-        <Link to="/" className="hover:text-[#F5F7FA] transition">
+      <nav className="mb-6 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+        <Link to="/" className="hover:text-slate-900 transition">
           Home
         </Link>
-        <ChevronRight className="size-3.5 text-sterling/40" />
+        <ChevronRight className="size-3.5 text-slate-300" />
         <Link
           to={`/?category=${product.categorySlug}`}
-          className="hover:text-[#F5F7FA] transition"
+          className="hover:text-slate-900 transition"
         >
           {category?.name ?? 'Silver Bullion'}
         </Link>
-        <ChevronRight className="size-3.5 text-sterling/40" />
-        <span className="text-bright-silver font-medium truncate max-w-xs sm:max-w-md">
+        <ChevronRight className="size-3.5 text-slate-300" />
+        <span className="text-slate-900 font-medium truncate max-w-xs sm:max-w-md">
           {product.shortName}
         </span>
       </nav>
@@ -178,21 +175,21 @@ const ProductPageInner: React.FC<{ slug: string | undefined }> = ({ slug }) => {
             onMouseEnter={() => setZoomActive(true)}
             onMouseLeave={() => setZoomActive(false)}
             onMouseMove={handleMouseMove}
-            className="relative flex aspect-square items-center justify-center overflow-hidden rounded-3xl border border-white/12 bg-linear-to-b from-[#141720] to-obsidian p-8 silver-border-glow cursor-zoom-in"
+            className="relative flex aspect-square items-center justify-center overflow-hidden rounded-3xl border border-slate-200 bg-linear-to-b from-slate-100 to-slate-200/70 p-8 silver-border-glow cursor-zoom-in"
           >
             {/* Top Status Badges */}
             <div className="absolute left-5 top-5 z-20 flex flex-wrap gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-spot-up/30 bg-spot-up/12 px-3 py-1 text-[11px] font-semibold text-spot-up">
-                <span className="size-1.5 rounded-full bg-spot-up" />
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-emerald-700">
+                <span className="size-1.5 rounded-full bg-emerald-600" />
                 In Stock
               </span>
-              <span className="rounded-full border border-white/10 bg-obsidian/85 px-3 py-1 font-mono text-[11px] text-sterling">
+              <span className="rounded-full border border-slate-200 bg-white/90 px-3 py-1 font-mono text-[11px] text-slate-700">
                 {product.purity} AG
               </span>
             </div>
 
-            <div className="absolute right-5 top-5 z-20 inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-obsidian/85 px-3 py-1 text-[11px] text-sterling/80">
-              <ZoomIn className="size-3.5 text-electric-teal" />
+            <div className="absolute right-5 top-5 z-20 inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white/90 px-3 py-1 text-[11px] text-slate-600">
+              <ZoomIn className="size-3.5 text-teal-600" />
               <span>{zoomActive ? '2.1× Macro' : 'Hover to zoom'}</span>
             </div>
 
@@ -212,19 +209,19 @@ const ProductPageInner: React.FC<{ slug: string | undefined }> = ({ slug }) => {
                   transformOrigin: `${zoomPos.x}% ${zoomPos.y}%`,
                   transform: zoomActive ? 'scale(1.65)' : 'scale(1)',
                 }}
-                className="flex size-64 sm:size-72 flex-col items-center justify-center rounded-full border-4 border-sterling/50 bg-[#131720] p-6 text-center transition-transform duration-200 ease-out"
+                className="flex size-64 sm:size-72 flex-col items-center justify-center rounded-full border-4 border-slate-300 bg-white p-6 text-center shadow-xl transition-transform duration-200 ease-out"
               >
-                <ShieldCheck className="size-10 text-electric-teal mb-2" />
-                <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-sterling/65">
+                <ShieldCheck className="size-10 text-teal-600 mb-2" />
+                <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-slate-400">
                   Assay Certificate
                 </span>
-                <span className="mt-2 font-display text-2xl font-bold silver-gradient-text">
+                <span className="mt-2 font-display text-2xl font-bold text-slate-900">
                   {formatWeightLabel(product.weight, product.weightUnit)}
                 </span>
-                <span className="mt-1 font-mono text-xs text-electric-teal">
+                <span className="mt-1 font-mono text-xs font-semibold text-teal-700">
                   {product.purity} Fine Silver
                 </span>
-                <span className="mt-3 font-mono text-[11px] text-sterling/70">
+                <span className="mt-3 font-mono text-[11px] text-slate-500">
                   {product.brand} · {product.year}
                 </span>
               </div>
@@ -238,18 +235,18 @@ const ProductPageInner: React.FC<{ slug: string | undefined }> = ({ slug }) => {
               onClick={() => setActiveView('obverse')}
               className={`flex items-center gap-3 rounded-2xl border p-3 text-left transition cursor-pointer ${
                 activeView === 'obverse'
-                  ? 'border-electric-teal bg-[#1A2029]'
-                  : 'border-white/10 bg-[#141720] hover:border-white/25'
+                  ? 'border-teal-600 bg-teal-50/50'
+                  : 'border-slate-200 bg-white hover:border-slate-300'
               }`}
             >
-              <div className="size-11 shrink-0 rounded-xl bg-obsidian p-1">
+              <div className="size-11 shrink-0 rounded-xl bg-slate-100 p-1">
                 <BullionArtwork type={product.visualType} />
               </div>
               <div>
-                <div className="font-display text-xs font-bold text-[#F5F7FA]">
+                <div className="font-display text-xs font-bold text-slate-900">
                   Primary Face
                 </div>
-                <div className="text-[11px] text-sterling/60">
+                <div className="text-[11px] text-slate-500">
                   Mint artwork &amp; finish
                 </div>
               </div>
@@ -260,18 +257,18 @@ const ProductPageInner: React.FC<{ slug: string | undefined }> = ({ slug }) => {
               onClick={() => setActiveView('assay')}
               className={`flex items-center gap-3 rounded-2xl border p-3 text-left transition cursor-pointer ${
                 activeView === 'assay'
-                  ? 'border-electric-teal bg-[#1A2029]'
-                  : 'border-white/10 bg-[#141720] hover:border-white/25'
+                  ? 'border-teal-600 bg-teal-50/50'
+                  : 'border-slate-200 bg-white hover:border-slate-300'
               }`}
             >
-              <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-obsidian text-electric-teal">
+              <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-teal-600">
                 <ShieldCheck className="size-5" />
               </div>
               <div>
-                <div className="font-display text-xs font-bold text-[#F5F7FA]">
+                <div className="font-display text-xs font-bold text-slate-900">
                   Assay Hallmark
                 </div>
-                <div className="text-[11px] text-sterling/60">
+                <div className="text-[11px] text-slate-500">
                   Purity &amp; weight stamp
                 </div>
               </div>
@@ -279,7 +276,7 @@ const ProductPageInner: React.FC<{ slug: string | undefined }> = ({ slug }) => {
           </div>
         </motion.div>
 
-        {/* Right: Pricing Breakdown, Volume Tiers & Actions */}
+        {/* Right: Pricing Breakdown & Actions */}
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
@@ -287,97 +284,60 @@ const ProductPageInner: React.FC<{ slug: string | undefined }> = ({ slug }) => {
           className="lg:col-span-6 space-y-6"
         >
           <div>
-            <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-electric-teal">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-mono font-medium text-teal-700">
               <span>{product.brand}</span>
               <span>·</span>
               <span>{product.year}</span>
             </div>
 
-            <h1 className="mt-2 font-display text-3xl sm:text-4xl font-bold text-[#F5F7FA] leading-tight">
+            <h1 className="mt-2 font-display text-3xl sm:text-4xl font-bold text-slate-900 leading-tight">
               {product.name}
             </h1>
 
-            <p className="mt-3 text-sm sm:text-base text-sterling/80 leading-relaxed">
+            <p className="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed">
               {product.description}
             </p>
 
-            {/* Highlights */}
-            <div className="mt-4 flex flex-wrap gap-2">
-              {product.highlights.map((h) => (
-                <span
-                  key={h}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#141720] px-3 py-1 text-xs text-bright-silver"
-                >
-                  <Sparkles className="size-3 text-electric-teal" />
-                  {h}
-                </span>
-              ))}
-            </div>
+            <p className="mt-3 text-xs font-medium text-slate-500">
+              {product.highlights.join(' · ')}
+            </p>
           </div>
 
-          {/* Live Price Breakdown Card */}
-          <div className="rounded-3xl border border-white/12 bg-[#141720] p-5 silver-border-glow">
-            <div className="flex flex-wrap items-baseline justify-between gap-4">
-              <div>
-                <div className="text-xs uppercase tracking-wider text-sterling/65 font-mono">
-                  Live Unit Price ({safeQty} {safeQty === 1 ? 'pc' : 'pcs'})
-                </div>
-                <RollingNumber
-                  value={unitPrice}
-                  className="mt-1 text-3xl sm:text-4xl font-bold text-[#F5F7FA]"
-                />
+          {/* Clean Live Price Readout */}
+          <div className="flex flex-wrap items-baseline justify-between gap-4 border-y border-slate-200 py-5">
+            <div>
+              <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-slate-500">
+                <span className="size-1.5 rounded-full bg-teal-600 animate-pulse" />
+                <span>Live Price</span>
+                <span className="text-teal-700">· +{formatUsd(premiumApplied)} over melt</span>
               </div>
+              <RollingNumber
+                value={unitPrice}
+                className="mt-1 text-3xl sm:text-4xl font-bold text-slate-900"
+              />
+            </div>
 
+            {safeQty > 1 && (
               <div className="text-right">
-                <div className="text-xs text-sterling/65 font-mono">
-                  Subtotal ({troyOzTotal.toFixed(2)} oz AG)
+                <div className="text-xs text-slate-500 font-mono">
+                  Total ({safeQty} pcs)
                 </div>
                 <RollingNumber
                   value={lineTotal}
-                  className="mt-1 text-xl font-bold text-electric-teal"
+                  className="mt-1 text-xl font-bold text-teal-700"
                 />
               </div>
-            </div>
-
-            <div className="mt-4 grid grid-cols-3 gap-2 border-t border-white/8 pt-4 text-xs font-mono">
-              <div>
-                <span className="block text-[10px] text-sterling/55">
-                  Melt Value
-                </span>
-                <span className="font-semibold text-bright-silver">
-                  {formatUsd(meltValue)}
-                </span>
-              </div>
-              <div>
-                <span className="block text-[10px] text-sterling/55">
-                  Premium / Unit
-                </span>
-                <span className="font-semibold text-electric-teal">
-                  +{formatUsd(premiumApplied)}
-                </span>
-              </div>
-              <div>
-                <span className="block text-[10px] text-sterling/55">
-                  Active Tier
-                </span>
-                <span className="font-semibold text-bright-silver">
-                  {activeTier
-                    ? `${activeTier.minQty}${activeTier.maxQty ? `–${activeTier.maxQty}` : '+'}`
-                    : 'Standard'}
-                </span>
-              </div>
-            </div>
+            )}
           </div>
 
-          {/* Quantity + Add to Cart + WhatsApp */}
+          {/* Unified Quantity + Add to Cart Row */}
           <div className="space-y-3">
-            <div className="flex flex-wrap items-center gap-3">
-              {/* Stepper */}
-              <div className="inline-flex items-center rounded-full border border-white/15 bg-[#141720] p-1">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+              <div className="inline-flex h-12 items-center justify-between rounded-full border border-slate-300 bg-white px-1.5 sm:justify-start">
                 <button
                   type="button"
                   onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                  className="flex size-10 items-center justify-center rounded-full text-sterling hover:bg-white/10 hover:text-white cursor-pointer"
+                  className="flex size-9 items-center justify-center rounded-full text-slate-600 hover:bg-slate-100 hover:text-slate-900 cursor-pointer"
                   aria-label="Decrease quantity"
                 >
                   <Minus className="size-4" />
@@ -389,86 +349,66 @@ const ProductPageInner: React.FC<{ slug: string | undefined }> = ({ slug }) => {
                   onChange={(e) =>
                     setQuantity(Math.max(1, parseInt(e.target.value, 10) || 1))
                   }
-                  className="w-16 bg-transparent text-center font-mono text-sm font-bold text-[#F5F7FA] focus:outline-none"
+                  className="w-14 bg-transparent text-center font-mono text-sm font-bold text-slate-900 focus:outline-none"
                   aria-label="Product quantity"
                 />
                 <button
                   type="button"
                   onClick={() => setQuantity((q) => q + 1)}
-                  className="flex size-10 items-center justify-center rounded-full text-sterling hover:bg-white/10 hover:text-white cursor-pointer"
+                  className="flex size-9 items-center justify-center rounded-full text-slate-600 hover:bg-slate-100 hover:text-slate-900 cursor-pointer"
                   aria-label="Increase quantity"
                 >
                   <Plus className="size-4" />
                 </button>
               </div>
 
-              {/* Quick Qty Presets */}
-              <div className="flex gap-1.5">
-                {[1, 10, 20, 100].map((preset) => (
-                  <button
-                    key={preset}
-                    type="button"
-                    onClick={() => setQuantity(preset)}
-                    className={`rounded-full border px-3 py-2 font-mono text-xs font-semibold transition cursor-pointer ${
-                      safeQty === preset
-                        ? 'border-electric-teal bg-electric-teal/15 text-electric-teal'
-                        : 'border-white/10 bg-[#141720] text-sterling hover:border-white/25'
-                    }`}
-                  >
-                    ×{preset}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="grid gap-3 sm:grid-cols-2">
               <button
                 type="button"
                 onClick={handleAdd}
-                className={`inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-bold transition cursor-pointer active:scale-98 ${
+                className={`inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full px-6 text-sm font-bold transition cursor-pointer active:scale-98 ${
                   justAdded
-                    ? 'bg-spot-up text-obsidian'
-                    : 'silver-gradient-bg text-obsidian hover:brightness-110'
+                    ? 'bg-emerald-600 text-white'
+                    : 'bg-slate-900 text-white hover:bg-teal-700 shadow-sm'
                 }`}
               >
                 {justAdded ? (
                   <>
                     <Check className="size-4 stroke-2.5" />
-                    <span>Added {safeQty} to Vault Cart</span>
+                    <span>Added {safeQty} to Cart</span>
                   </>
                 ) : (
                   <>
                     <ShoppingBag className="size-4" />
-                    <span>Add {safeQty} to Cart · {formatUsd(lineTotal)}</span>
+                    <span>Add to Cart · {formatUsd(lineTotal)}</span>
                   </>
                 )}
               </button>
-
-              <a
-                href={waInquiryHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 rounded-full border border-white/15 bg-[#141720] px-6 py-3.5 text-sm font-semibold text-bright-silver hover:border-electric-teal/50 hover:bg-[#1A2029] transition"
-              >
-                <MessageCircle className="size-4 text-electric-teal" />
-                <span>Ask Desk on WhatsApp</span>
-              </a>
             </div>
+
+            <a
+              href={waInquiryHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full border border-slate-200 bg-white px-6 text-xs font-semibold text-slate-700 hover:border-slate-300 hover:text-slate-900 transition"
+            >
+              <MessageCircle className="size-4 text-teal-600" />
+              <span>Ask Desk on WhatsApp</span>
+            </a>
           </div>
 
-          {/* Technical Specifications */}
-          <div className="rounded-3xl border border-white/10 bg-[#141720]/70 p-5">
-            <h2 className="font-display text-sm font-bold uppercase tracking-wider text-[#F5F7FA] mb-4">
-              Bullion Specifications
+          {/* Clean Hairline Specifications */}
+          <div className="pt-2">
+            <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400 mb-3">
+              Specifications
             </h2>
-            <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <dl className="divide-y divide-slate-200 border-y border-slate-200">
               {specs.map((spec) => (
                 <div
                   key={spec.label}
-                  className="rounded-xl border border-white/6 bg-obsidian/60 px-3.5 py-2.5"
+                  className="flex items-center justify-between gap-4 py-2.5 text-xs"
                 >
-                  <dt className="text-[11px] text-sterling/60">{spec.label}</dt>
-                  <dd className="mt-0.5 font-mono text-xs font-semibold text-[#F5F7FA]">
+                  <dt className="text-slate-500">{spec.label}</dt>
+                  <dd className="font-mono font-semibold text-slate-900 text-right">
                     {spec.value}
                   </dd>
                 </div>
@@ -480,14 +420,14 @@ const ProductPageInner: React.FC<{ slug: string | undefined }> = ({ slug }) => {
 
       {/* Related Bullion */}
       {relatedProducts.length > 0 && (
-        <section className="mt-20 border-t border-white/10 pt-14">
+        <section className="mt-20 border-t border-slate-200 pt-14">
           <div className="mb-7 flex items-center justify-between">
-            <h2 className="font-display text-2xl font-bold text-[#F5F7FA]">
+            <h2 className="font-display text-2xl font-bold text-slate-900">
               Similar Silver Bullion
             </h2>
             <Link
               to="/"
-              className="text-xs font-semibold text-electric-teal hover:underline"
+              className="text-xs font-semibold text-teal-700 hover:underline"
             >
               View All Bullion →
             </Link>

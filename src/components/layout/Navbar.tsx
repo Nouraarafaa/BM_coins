@@ -55,7 +55,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/10 bg-obsidian/85 backdrop-blur-xl">
+    <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
         {/* Left: Brand */}
         <Link to="/" className="focus:outline-none">
@@ -81,13 +81,13 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <button
                   type="button"
                   onClick={() => handleCategoryClick(cat.slug)}
-                  className="inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium text-sterling hover:text-[#F5F7FA] hover:bg-white/[0.05] transition cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition cursor-pointer"
                 >
                   <span>{cat.name}</span>
                   {hasChildren && (
                     <ChevronDown
                       className={`size-3.5 transition-transform duration-200 ${
-                        isHovered ? 'rotate-180 text-electric-teal' : ''
+                        isHovered ? 'rotate-180 text-teal-600' : ''
                       }`}
                     />
                   )}
@@ -102,19 +102,19 @@ export const Navbar: React.FC<NavbarProps> = ({
                       transition={{ duration: 0.18, ease: 'easeOut' }}
                       className="absolute left-0 top-full pt-2 w-72"
                     >
-                      <div className="rounded-2xl border border-white/12 bg-[#141720]/95 p-2 shadow-2xl backdrop-blur-xl silver-border-glow">
+                      <div className="rounded-2xl border border-slate-200 bg-white p-2 shadow-xl silver-border-glow">
                         <div className="space-y-0.5">
                           {cat.children?.map((child) => (
                             <button
                               key={child.id}
                               type="button"
                               onClick={() => handleCategoryClick(child.slug)}
-                              className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left hover:bg-white/[0.06] transition cursor-pointer group"
+                              className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left hover:bg-slate-50 transition cursor-pointer group"
                             >
-                              <span className="text-sm font-medium text-bright-silver group-hover:text-electric-teal transition-colors">
+                              <span className="text-sm font-medium text-slate-700 group-hover:text-teal-700 transition-colors">
                                 {child.name}
                               </span>
-                              <span className="text-[11px] font-mono text-sterling/55">
+                              <span className="text-[11px] font-mono text-slate-400">
                                 +${child.defaultPremiumFixed.toFixed(2)}
                               </span>
                             </button>
@@ -131,10 +131,10 @@ export const Navbar: React.FC<NavbarProps> = ({
           <a
             href="#spot-hub"
             onClick={handleSpotHubClick}
-            className="inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium text-electric-teal hover:bg-electric-teal/10 transition"
+            className="inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium text-teal-700 hover:bg-teal-50 transition"
           >
             <Sparkles className="size-3.5" />
-            Spot & Calculator
+            Spot &amp; Calculator
           </a>
         </nav>
 
@@ -143,9 +143,9 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             type="button"
             onClick={onOpenSearch}
-            className="hidden sm:inline-flex items-center gap-2 rounded-full border border-white/10 bg-graphite/80 px-3.5 py-1.5 text-xs text-sterling hover:border-white/25 hover:text-[#F5F7FA] transition cursor-pointer"
+            className="hidden sm:inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs text-slate-600 hover:border-slate-300 hover:text-slate-900 transition cursor-pointer"
           >
-            <Search className="size-3.5 text-electric-teal" />
+            <Search className="size-3.5 text-teal-600" />
             <span>Search bullion...</span>
           </button>
 
@@ -153,10 +153,10 @@ export const Navbar: React.FC<NavbarProps> = ({
             id="navbar-cart-target"
             type="button"
             onClick={() => setIsCartOpen(true)}
-            className="relative inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-graphite px-3.5 py-2 text-sm font-medium text-bright-silver hover:border-electric-teal/50 hover:bg-graphite-elevated transition cursor-pointer"
+            className="relative inline-flex items-center gap-2.5 rounded-full border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-900 shadow-2xs hover:border-teal-600/40 hover:bg-slate-50 transition cursor-pointer"
             aria-label="Open shopping cart"
           >
-            <ShoppingBag className="size-4 text-electric-teal" />
+            <ShoppingBag className="size-4 text-teal-600" />
             <span className="hidden sm:inline font-mono text-xs tabular-nums">
               {cartCount > 0 ? formatUsd(cartSubtotal) : 'Cart'}
             </span>
@@ -164,7 +164,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               key={cartCount}
               initial={{ scale: 0.7 }}
               animate={{ scale: 1 }}
-              className="inline-flex size-5 items-center justify-center rounded-full bg-electric-teal text-[11px] font-bold text-obsidian font-mono"
+              className="inline-flex size-5 items-center justify-center rounded-full bg-slate-900 text-[11px] font-bold text-white font-mono"
             >
               {cartCount}
             </motion.span>
@@ -173,7 +173,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             type="button"
             onClick={() => setMobileOpen((o) => !o)}
-            className="inline-flex lg:hidden items-center justify-center rounded-lg border border-white/10 bg-graphite p-2 text-bright-silver"
+            className="inline-flex lg:hidden items-center justify-center rounded-lg border border-slate-200 bg-white p-2 text-slate-900"
             aria-label="Toggle navigation menu"
           >
             {mobileOpen ? <X className="size-5" /> : <Menu className="size-5" />}
@@ -188,22 +188,17 @@ export const Navbar: React.FC<NavbarProps> = ({
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            className="overflow-hidden border-t border-white/10 bg-obsidian lg:hidden"
+            className="overflow-hidden border-t border-slate-200 bg-white lg:hidden"
           >
             <div className="space-y-2 px-4 py-4">
               {categories.map((cat) => (
-                <div key={cat.id} className="rounded-xl border border-white/8 bg-[#141720] p-3">
+                <div key={cat.id} className="rounded-xl border border-slate-200 bg-slate-50 p-3">
                   <button
                     type="button"
                     onClick={() => handleCategoryClick(cat.slug)}
-                    className="flex w-full items-center justify-between text-left font-display text-sm font-semibold text-[#F5F7FA]"
+                    className="flex w-full items-center justify-between text-left font-display text-sm font-semibold text-slate-900"
                   >
                     <span>{cat.name}</span>
-                    {cat.badge && (
-                      <span className="text-[10px] font-medium text-electric-teal">
-                        {cat.badge}
-                      </span>
-                    )}
                   </button>
                   {cat.children && cat.children.length > 0 && (
                     <div className="mt-2 flex flex-wrap gap-1.5">
@@ -212,7 +207,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                           key={c.id}
                           type="button"
                           onClick={() => handleCategoryClick(c.slug)}
-                          className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-xs text-sterling"
+                          className="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs text-slate-600"
                         >
                           {c.name}
                         </button>
@@ -224,10 +219,10 @@ export const Navbar: React.FC<NavbarProps> = ({
               <a
                 href="#spot-hub"
                 onClick={handleSpotHubClick}
-                className="flex items-center justify-center gap-2 rounded-xl bg-electric-teal/15 border border-electric-teal/30 py-2.5 text-sm font-medium text-electric-teal"
+                className="flex items-center justify-center gap-2 rounded-xl bg-teal-50 border border-teal-600/25 py-2.5 text-sm font-medium text-teal-700"
               >
                 <Sparkles className="size-4" />
-                Live Spot Chart & Melt Calculator
+                Live Spot Chart &amp; Melt Calculator
               </a>
             </div>
           </motion.div>

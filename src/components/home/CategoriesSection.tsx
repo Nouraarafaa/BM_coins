@@ -24,80 +24,80 @@ export const CategoriesSection: React.FC<CategoriesSectionProps> = ({
   const { categories, products } = useStore();
 
   return (
-    <section className="border-b border-white/10 bg-[#0E1118] py-16 sm:py-20">
+    <section className="border-b border-slate-200 bg-slate-100/80 py-16 sm:py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="mb-8 flex items-center justify-between gap-4">
-        <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#F5F7FA]">
-          Shop by Category
-        </h2>
+          <h2 className="font-display text-2xl sm:text-3xl font-bold text-slate-900">
+            Shop by Category
+          </h2>
 
-        {activeCategory !== 'all' && (
-          <button
-            type="button"
-            onClick={() => onSelectCategory('all')}
-            className="rounded-full border border-electric-teal/35 bg-electric-teal/10 px-3.5 py-1 text-xs font-medium text-electric-teal hover:bg-electric-teal/20 transition cursor-pointer"
-          >
-            Show All
-          </button>
-        )}
-      </div>
-
-      <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4 lg:gap-5">
-        {categories.map((cat, idx) => {
-          const isSelected = activeCategory === cat.slug;
-          const count = products.filter((p) => p.categorySlug === cat.slug).length;
-          const visual = visualMap[cat.slug] ?? 'eagle-coin';
-
-          return (
-            <motion.button
-              key={cat.id}
+          {activeCategory !== 'all' && (
+            <button
               type="button"
-              onClick={() => {
-                onSelectCategory(isSelected ? 'all' : cat.slug);
-                document
-                  .getElementById('featured-bullion')
-                  ?.scrollIntoView({ behavior: 'smooth' });
-              }}
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.4, delay: idx * 0.06 }}
-              whileHover={{ y: -4 }}
-              className={`group relative flex flex-col items-center overflow-hidden rounded-3xl border p-5 text-center transition cursor-pointer ${
-                isSelected
-                  ? 'border-electric-teal bg-[#17212B] shadow-[0_0_25px_rgba(45,225,194,0.12)]'
-                  : 'border-white/10 bg-[#141720]/90 hover:border-white/25'
-              }`}
+              onClick={() => onSelectCategory('all')}
+              className="rounded-full border border-teal-600/30 bg-teal-50 px-3.5 py-1 text-xs font-medium text-teal-700 hover:bg-teal-100 transition cursor-pointer"
             >
-              {/* Metallic hover shimmer */}
-              <div className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
-                <div className="absolute inset-y-0 w-1/2 bg-linear-to-r from-transparent via-white/6 to-transparent animate-silver-shimmer" />
-              </div>
+              Show All
+            </button>
+          )}
+        </div>
 
-              <ArrowUpRight
-                className={`absolute right-4 top-4 size-4 transition ${
+        <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4 lg:gap-5">
+          {categories.map((cat, idx) => {
+            const isSelected = activeCategory === cat.slug;
+            const count = products.filter((p) => p.categorySlug === cat.slug).length;
+            const visual = visualMap[cat.slug] ?? 'eagle-coin';
+
+            return (
+              <motion.button
+                key={cat.id}
+                type="button"
+                onClick={() => {
+                  onSelectCategory(isSelected ? 'all' : cat.slug);
+                  document
+                    .getElementById('featured-bullion')
+                    ?.scrollIntoView({ behavior: 'smooth' });
+                }}
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.4, delay: idx * 0.06 }}
+                whileHover={{ y: -4 }}
+                className={`group relative flex flex-col items-center overflow-hidden rounded-3xl border p-5 text-center transition cursor-pointer ${
                   isSelected
-                    ? 'text-electric-teal'
-                    : 'text-sterling/35 group-hover:text-electric-teal group-hover:translate-x-0.5 group-hover:-translate-y-0.5'
+                    ? 'border-teal-600 bg-teal-50/60 shadow-md shadow-teal-900/10'
+                    : 'border-slate-200 bg-white hover:border-slate-300 shadow-xs hover:shadow-lg'
                 }`}
-              />
+              >
+                {/* Metallic hover shimmer */}
+                <div className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+                  <div className="absolute inset-y-0 w-1/2 bg-linear-to-r from-transparent via-slate-200/40 to-transparent animate-silver-shimmer" />
+                </div>
 
-              {/* Visual Bullion Iconography */}
-              <div className="relative z-10 mt-1 mb-3 size-24 sm:size-28 transition-transform duration-300 group-hover:scale-105">
-                <BullionArtwork type={visual} />
-              </div>
+                <ArrowUpRight
+                  className={`absolute right-4 top-4 size-4 transition ${
+                    isSelected
+                      ? 'text-teal-600'
+                      : 'text-slate-300 group-hover:text-teal-600 group-hover:translate-x-0.5 group-hover:-translate-y-0.5'
+                  }`}
+                />
 
-              {/* Minimal Clear Title & Count */}
-              <h3 className="relative z-10 font-display text-base sm:text-lg font-bold text-[#F5F7FA]">
-                {cat.name}
-              </h3>
+                {/* Visual Bullion Iconography */}
+                <div className="relative z-10 mt-1 mb-3 size-24 sm:size-28 transition-transform duration-300 group-hover:scale-105">
+                  <BullionArtwork type={visual} />
+                </div>
 
-              <span className="relative z-10 mt-1 font-mono text-[11px] text-electric-teal">
-                {count} {count === 1 ? 'item' : 'items'}
-              </span>
-            </motion.button>
-          );
-        })}
+                {/* Minimal Clear Title & Count */}
+                <h3 className="relative z-10 font-display text-base sm:text-lg font-bold text-slate-900">
+                  {cat.name}
+                </h3>
+
+                <span className="relative z-10 mt-1 font-mono text-[11px] font-medium text-teal-700">
+                  {count} {count === 1 ? 'item' : 'items'}
+                </span>
+              </motion.button>
+            );
+          })}
         </div>
       </div>
     </section>

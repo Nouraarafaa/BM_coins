@@ -47,7 +47,7 @@ export const FloatingWhatsAppAndEffects: React.FC = () => {
               }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-              className="fixed top-0 left-0 size-8 rounded-full shadow-[0_0_20px_rgba(45,225,194,0.5)]"
+              className="fixed top-0 left-0 size-8 rounded-full shadow-[0_0_20px_rgba(13,148,136,0.4)]"
             >
               <BrandCoinMark size={32} />
             </motion.div>
@@ -64,8 +64,8 @@ export const FloatingWhatsAppAndEffects: React.FC = () => {
             exit={{ opacity: 0, y: 12, scale: 0.95 }}
             className="fixed bottom-20 left-1/2 z-50 -translate-x-1/2 sm:bottom-6 sm:left-6 sm:translate-x-0"
           >
-            <div className="inline-flex items-center gap-2.5 rounded-full border border-electric-teal/40 bg-[#141720]/95 px-4 py-2.5 text-xs font-medium text-[#F5F7FA] shadow-2xl backdrop-blur-xl">
-              <CheckCircle2 className="size-4 text-electric-teal" />
+            <div className="inline-flex items-center gap-2.5 rounded-full border border-teal-600/30 bg-white/95 px-4 py-2.5 text-xs font-medium text-slate-900 shadow-xl backdrop-blur-xl">
+              <CheckCircle2 className="size-4 text-teal-600" />
               <span>{toastMessage}</span>
             </div>
           </motion.div>
@@ -77,14 +77,14 @@ export const FloatingWhatsAppAndEffects: React.FC = () => {
         href={waHref}
         target="_blank"
         rel="noopener noreferrer"
-        className="group fixed bottom-20 right-4 z-40 sm:bottom-6 sm:right-6 inline-flex items-center gap-2.5 rounded-full border border-electric-teal/40 bg-[#141720]/95 px-4 py-3 text-xs font-semibold text-[#F5F7FA] shadow-[0_12px_35px_rgba(0,0,0,0.65)] backdrop-blur-xl hover:border-electric-teal hover:bg-[#1A2029] transition"
+        className="group fixed bottom-20 right-4 z-40 sm:bottom-6 sm:right-6 inline-flex items-center gap-2.5 rounded-full border border-slate-200 bg-white/95 px-4 py-3 text-xs font-semibold text-slate-900 shadow-xl shadow-slate-900/10 backdrop-blur-xl hover:border-teal-600/50 hover:bg-slate-50 transition"
         aria-label="Chat with BMcoins on WhatsApp"
       >
         <span className="relative flex size-2.5">
-          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-spot-up opacity-75" />
-          <span className="relative inline-flex size-2.5 rounded-full bg-spot-up" />
+          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-75" />
+          <span className="relative inline-flex size-2.5 rounded-full bg-emerald-600" />
         </span>
-        <MessageCircle className="size-4 text-electric-teal group-hover:scale-110 transition-transform" />
+        <MessageCircle className="size-4 text-teal-600 group-hover:scale-110 transition-transform" />
         <span className="hidden sm:inline">WhatsApp Bullion Desk</span>
       </a>
     </>

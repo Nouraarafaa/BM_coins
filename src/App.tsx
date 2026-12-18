@@ -63,7 +63,7 @@ const StorefrontShell: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-obsidian text-bright-silver">
+    <div className="min-h-screen bg-[#F8FAFC] text-slate-900">
       <SpotTickerBar />
       <Navbar
         onSelectCategory={handleSelectCategory}
@@ -92,11 +92,11 @@ const StorefrontShell: React.FC = () => {
       <FloatingWhatsAppAndEffects />
 
       {/* Mobile Sticky Cart CTA (PRD Section 7.2) */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-white/12 bg-obsidian/95 px-4 py-2.5 backdrop-blur-xl sm:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 px-4 py-2.5 backdrop-blur-xl sm:hidden">
         <button
           type="button"
           onClick={() => setIsCartOpen(true)}
-          className="flex w-full items-center justify-between rounded-full silver-gradient-bg px-4 py-2.5 text-xs font-bold text-obsidian"
+          className="flex w-full items-center justify-between rounded-full silver-gradient-bg px-4 py-2.5 text-xs font-bold text-white"
         >
           <span className="inline-flex items-center gap-2">
             <ShoppingBag className="size-4" />

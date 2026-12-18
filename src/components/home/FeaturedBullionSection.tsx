@@ -68,115 +68,115 @@ export const FeaturedBullionSection: React.FC<FeaturedBullionSectionProps> = ({
   }, [categories]);
 
   return (
-    <section id="featured-bullion" className="border-b border-white/10 bg-obsidian py-16 sm:py-20">
+    <section id="featured-bullion" className="border-b border-slate-200 bg-white py-16 sm:py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="mb-8 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-        <div>
-          <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-electric-teal">
-            <SlidersHorizontal className="size-3.5" /> Live Inventory
-          </span>
-          <h2 className="mt-2 font-display text-2xl sm:text-3xl font-bold text-[#F5F7FA]">
-            Featured Bullion &amp; Best Sellers
-          </h2>
-        </div>
+          <div>
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-teal-700">
+              <SlidersHorizontal className="size-3.5" /> Live Inventory
+            </span>
+            <h2 className="mt-2 font-display text-2xl sm:text-3xl font-bold text-slate-900">
+              Featured Bullion &amp; Best Sellers
+            </h2>
+          </div>
 
-        {/* Search & Sort Controls */}
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="relative flex-1 sm:w-64 sm:flex-none">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-sterling/55" />
-            <input
-              id="bullion-search-input"
-              type="text"
-              value={searchQuery}
-              onChange={(e) => onSearchChange(e.target.value)}
-              placeholder="Search Eagles, 10 oz, Maple..."
-              className="w-full rounded-full border border-white/12 bg-[#141720] py-2 pl-10 pr-8 text-xs text-[#F5F7FA] placeholder:text-sterling/45 focus:border-electric-teal focus:outline-none"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => onSearchChange('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-sterling/60 hover:text-white cursor-pointer"
-                aria-label="Clear search"
+          {/* Search & Sort Controls */}
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="relative flex-1 sm:w-64 sm:flex-none">
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
+              <input
+                id="bullion-search-input"
+                type="text"
+                value={searchQuery}
+                onChange={(e) => onSearchChange(e.target.value)}
+                placeholder="Search Eagles, 10 oz, Maple..."
+                className="w-full rounded-full border border-slate-200 bg-slate-50 py-2 pl-10 pr-8 text-xs text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:bg-white focus:outline-none"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => onSearchChange('')}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
+                  aria-label="Clear search"
+                >
+                  <X className="size-3.5" />
+                </button>
+              )}
+            </div>
+
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs">
+              <ArrowUpDown className="size-3.5 text-teal-600" />
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as SortOption)}
+                className="bg-transparent text-xs font-medium text-slate-800 focus:outline-none cursor-pointer"
+                aria-label="Sort products"
               >
-                <X className="size-3.5" />
+                <option value="featured" className="bg-white">
+                  Best Sellers
+                </option>
+                <option value="lowest_premium" className="bg-white">
+                  Lowest Premium / oz
+                </option>
+                <option value="price_asc" className="bg-white">
+                  Price: Low to High
+                </option>
+                <option value="price_desc" className="bg-white">
+                  Price: High to Low
+                </option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        {/* Category Filter Pills */}
+        <div className="mb-7 flex flex-wrap items-center gap-2">
+          {filterPills.map((pill) => {
+            const active = activeCategory === pill.slug;
+            return (
+              <button
+                key={pill.slug}
+                type="button"
+                onClick={() => onSelectCategory(pill.slug)}
+                className={`rounded-full px-4 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                  active
+                    ? 'bg-slate-900 text-white shadow-xs'
+                    : 'border border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300 hover:text-slate-900'
+                }`}
+              >
+                {pill.label}
               </button>
-            )}
-          </div>
-
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-[#141720] px-3 py-1.5 text-xs">
-            <ArrowUpDown className="size-3.5 text-electric-teal" />
-            <select
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value as SortOption)}
-              className="bg-transparent text-xs font-medium text-bright-silver focus:outline-none cursor-pointer"
-              aria-label="Sort products"
-            >
-              <option value="featured" className="bg-[#141720]">
-                Best Sellers
-              </option>
-              <option value="lowest_premium" className="bg-[#141720]">
-                Lowest Premium / oz
-              </option>
-              <option value="price_asc" className="bg-[#141720]">
-                Price: Low to High
-              </option>
-              <option value="price_desc" className="bg-[#141720]">
-                Price: High to Low
-              </option>
-            </select>
-          </div>
+            );
+          })}
         </div>
-      </div>
 
-      {/* Category Filter Pills */}
-      <div className="mb-7 flex flex-wrap items-center gap-2">
-        {filterPills.map((pill) => {
-          const active = activeCategory === pill.slug;
-          return (
+        {/* Product Grid */}
+        {filteredProducts.length === 0 ? (
+          <div className="rounded-3xl border border-slate-200 bg-slate-50 p-12 text-center">
+            <p className="font-display text-lg font-semibold text-slate-900">
+              No silver products match your filter.
+            </p>
+            <p className="mt-1 text-sm text-slate-500">
+              Try clearing your search or switching back to All Silver.
+            </p>
             <button
-              key={pill.slug}
               type="button"
-              onClick={() => onSelectCategory(pill.slug)}
-              className={`rounded-full px-4 py-1.5 text-xs font-semibold transition cursor-pointer ${
-                active
-                  ? 'bg-electric-teal text-obsidian'
-                  : 'border border-white/10 bg-[#141720] text-sterling hover:border-white/25 hover:text-[#F5F7FA]'
-              }`}
+              onClick={() => {
+                onSelectCategory('all');
+                onSearchChange('');
+              }}
+              className="mt-4 rounded-full bg-slate-900 px-5 py-2 text-xs font-bold text-white cursor-pointer"
             >
-              {pill.label}
+              Reset Filters
             </button>
-          );
-        })}
-      </div>
-
-      {/* Product Grid */}
-      {filteredProducts.length === 0 ? (
-        <div className="rounded-3xl border border-white/10 bg-[#141720] p-12 text-center">
-          <p className="font-display text-lg font-semibold text-[#F5F7FA]">
-            No silver products match your filter.
-          </p>
-          <p className="mt-1 text-sm text-sterling/70">
-            Try clearing your search or switching back to All Silver.
-          </p>
-          <button
-            type="button"
-            onClick={() => {
-              onSelectCategory('all');
-              onSearchChange('');
-            }}
-            className="mt-4 rounded-full bg-electric-teal px-5 py-2 text-xs font-bold text-obsidian cursor-pointer"
-          >
-            Reset Filters
-          </button>
-        </div>
-      ) : (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {filteredProducts.map((product, idx) => (
-            <ProductCard key={product.id} product={product} index={idx} />
-          ))}
-        </div>
-      )}
+          </div>
+        ) : (
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {filteredProducts.map((product, idx) => (
+              <ProductCard key={product.id} product={product} index={idx} />
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );

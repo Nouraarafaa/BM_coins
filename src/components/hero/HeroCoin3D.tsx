@@ -1,36 +1,36 @@
 import React, { useState } from 'react';
 import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
-import { RefreshCw, ShieldCheck } from 'lucide-react';
+import { useStore } from '../../context/storeContextDef';
 import { BrandCoinMark } from '../brand/BrandLogo';
+import { RollingNumber } from '../ui/RollingNumber';
 
 /**
- * Interactive mouse-reactive 3D BMcoins Silver Bullion Coin.
- * Tilts smoothly toward pointer with dynamic specular glare and click-to-flip reverse side.
+ * Clean, animated 3D Silver Coin with continuous gentle levitation,
+ * pointer-reactive tilt, metallic light sweep, and click-to-flip.
  */
 export const HeroCoin3D: React.FC = () => {
+  const { spot } = useStore();
   const [flipped, setFlipped] = useState(false);
 
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
 
-  const springConfig = { stiffness: 180, damping: 20, mass: 0.8 };
+  const springCfg = { stiffness: 170, damping: 20, mass: 0.75 };
   const rotateYBase = useSpring(
-    useTransform(mouseX, [-160, 160], [-22, 22]),
-    springConfig
+    useTransform(mouseX, [-180, 180], [-24, 24]),
+    springCfg
   );
   const rotateX = useSpring(
-    useTransform(mouseY, [-160, 160], [22, -22]),
-    springConfig
+    useTransform(mouseY, [-180, 180], [24, -24]),
+    springCfg
   );
-  const glareX = useSpring(useTransform(mouseX, [-160, 160], [15, 85]), springConfig);
-  const glareY = useSpring(useTransform(mouseY, [-160, 160], [15, 85]), springConfig);
+  const glareX = useSpring(useTransform(mouseX, [-180, 180], [15, 85]), springCfg);
+  const glareY = useSpring(useTransform(mouseY, [-180, 180], [15, 85]), springCfg);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
-    const cx = rect.left + rect.width / 2;
-    const cy = rect.top + rect.height / 2;
-    mouseX.set(e.clientX - cx);
-    mouseY.set(e.clientY - cy);
+    mouseX.set(e.clientX - (rect.left + rect.width / 2));
+    mouseY.set(e.clientY - (rect.top + rect.height / 2));
   };
 
   const handleMouseLeave = () => {
@@ -40,111 +40,97 @@ export const HeroCoin3D: React.FC = () => {
 
   return (
     <div
-      className="relative flex flex-col items-center justify-center py-6 select-none"
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
+      className="relative flex flex-col items-center justify-center py-6 select-none"
     >
-      {/* Ambient Orbital Rings */}
-      <motion.div
-        animate={{ rotate: 360 }}
-        transition={{ duration: 36, repeat: Infinity, ease: 'linear' }}
-        className="pointer-events-none absolute size-77.5 sm:size-92.5 rounded-full border border-dashed border-sterling/15"
-      />
-      <motion.div
-        animate={{ rotate: -360 }}
-        transition={{ duration: 52, repeat: Infinity, ease: 'linear' }}
-        className="pointer-events-none absolute size-90 sm:size-107.5 rounded-full border border-electric-teal/15"
-      />
-      <div className="pointer-events-none absolute size-64 rounded-full bg-electric-teal/12 blur-[70px]" />
-
-      {/* 3D Perspective Container */}
+      {/* Interactive 3D Coin */}
       <div style={{ perspective: 1100 }} className="relative z-10">
         <motion.button
           type="button"
           onClick={() => setFlipped((f) => !f)}
           aria-label="Flip 3D BMcoins Silver Coin"
           animate={{
-            y: [0, -10, 0],
+            y: [0, -12, 0],
             rotateY: flipped ? 180 : 0,
           }}
           transition={{
-            y: { duration: 4.5, repeat: Infinity, ease: 'easeInOut' },
-            rotateY: { duration: 0.75, ease: [0.22, 1, 0.36, 1] },
+            y: { duration: 4, repeat: Infinity, ease: 'easeInOut' },
+            rotateY: { duration: 0.7, ease: [0.22, 1, 0.36, 1] },
           }}
-          style={{
-            rotateX,
-            transformStyle: 'preserve-3d',
-          }}
-          className="relative size-60 sm:size-72 rounded-full cursor-pointer focus:outline-none group"
+          style={{ rotateX, transformStyle: 'preserve-3d' }}
+          className="relative size-60 sm:size-72 rounded-full cursor-pointer focus:outline-none"
         >
-          {/* Mouse tilt wrapper */}
           <motion.div
-            style={{
-              rotateY: rotateYBase,
-              transformStyle: 'preserve-3d',
-            }}
+            style={{ rotateY: rotateYBase, transformStyle: 'preserve-3d' }}
             className="relative size-full rounded-full"
           >
-            {/* OBVERSE FACE (BM Monogram Coin) */}
+            {/* Front Face */}
             <div
               style={{ backfaceVisibility: 'hidden' }}
-              className="absolute inset-0 rounded-full shadow-[0_30px_80px_-15px_rgba(0,0,0,0.9),0_0_45px_rgba(45,225,194,0.14)]"
+              className="absolute inset-0 overflow-hidden rounded-full shadow-[0_30px_65px_-18px_rgba(15,23,42,0.32)]"
             >
               <BrandCoinMark size={288} className="size-full" />
-              {/* Dynamic Specular Light Glare */}
+
+              {/* Continuous Metallic Sheen Sweep */}
+              <motion.div
+                animate={{ x: ['-130%', '230%'] }}
+                transition={{
+                  duration: 3.6,
+                  repeat: Infinity,
+                  repeatDelay: 2.2,
+                  ease: 'easeInOut',
+                }}
+                className="pointer-events-none absolute inset-y-0 w-1/3 skew-x-[-22deg] bg-linear-to-r from-transparent via-white/30 to-transparent"
+              />
+
+              {/* Pointer Specular Reflection */}
               <motion.div
                 style={{
                   background: useTransform(
                     [glareX, glareY],
                     ([x, y]) =>
-                      `radial-gradient(circle at ${x}% ${y}%, rgba(255,255,255,0.38) 0%, rgba(255,255,255,0.06) 35%, transparent 68%)`
+                      `radial-gradient(circle at ${x}% ${y}%, rgba(255,255,255,0.4) 0%, transparent 62%)`
                   ),
                 }}
                 className="pointer-events-none absolute inset-0 rounded-full mix-blend-screen"
               />
             </div>
 
-            {/* REVERSE FACE (Assay Specifications) */}
+            {/* Reverse Face */}
             <div
               style={{
                 backfaceVisibility: 'hidden',
                 transform: 'rotateY(180deg)',
               }}
-              className="absolute inset-0 rounded-full border-6 border-sterling bg-linear-to-br from-[#282E3A] via-[#131720] to-obsidian p-6 flex flex-col items-center justify-center text-center shadow-[0_30px_80px_-15px_rgba(0,0,0,0.9)]"
+              className="absolute inset-0 flex flex-col items-center justify-center rounded-full border-6 border-slate-300 bg-linear-to-br from-white via-slate-100 to-slate-200 p-6 text-center shadow-[0_30px_65px_-18px_rgba(15,23,42,0.32)]"
             >
-              <div className="size-full rounded-full border border-dashed border-sterling/35 flex flex-col items-center justify-center px-4">
-                <ShieldCheck className="size-8 text-electric-teal mb-2" />
-                <span className="font-mono text-[10px] tracking-[0.22em] uppercase text-sterling/75">
-                  Assay Certified
-                </span>
-                <span className="mt-1 font-display text-xl font-bold silver-gradient-text">
-                  1 TROY OZ
-                </span>
-                <span className="mt-0.5 font-mono text-xs font-semibold text-electric-teal">
-                  .999 FINE SILVER
-                </span>
-                <div className="my-3 h-px w-24 bg-white/15" />
-                <span className="font-mono text-[10px] text-sterling/65">
-                  31.1035 GRAMS · XAG
-                </span>
-                <span className="mt-1 font-mono text-[10px] text-sterling/50">
-                  SERIAL #BM-2026-001
-                </span>
-              </div>
+              <span className="font-mono text-[10px] tracking-[0.22em] uppercase text-slate-400">
+                BMcoins Mint
+              </span>
+              <span className="mt-2 font-display text-2xl font-bold text-slate-900">
+                1 TROY OZ
+              </span>
+              <span className="mt-1 font-mono text-xs font-semibold text-teal-700">
+                .999 FINE SILVER
+              </span>
+              <div className="my-3 h-px w-20 bg-slate-300" />
+              <RollingNumber
+                value={spot.priceUsdOz}
+                suffix="/oz"
+                className="text-base font-bold text-slate-900"
+              />
             </div>
           </motion.div>
         </motion.button>
       </div>
 
-      {/* Interactive Hint Pill */}
-      <button
-        type="button"
-        onClick={() => setFlipped((f) => !f)}
-        className="mt-5 inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-graphite/80 px-3.5 py-1.5 text-[11px] font-medium text-sterling hover:border-electric-teal/40 hover:text-[#F5F7FA] transition cursor-pointer"
-      >
-        <RefreshCw className="size-3 text-electric-teal" />
-        Move cursor to tilt · Click coin to flip
-      </button>
+      {/* Animated Floor Shadow Synced with Float */}
+      <motion.div
+        animate={{ scale: [1, 0.86, 1], opacity: [0.22, 0.12, 0.22] }}
+        transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+        className="mt-6 h-4 w-44 rounded-full bg-slate-900 blur-md"
+      />
     </div>
   );
 };

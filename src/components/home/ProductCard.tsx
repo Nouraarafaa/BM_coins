@@ -18,8 +18,7 @@ interface ProductCardProps {
 }
 
 /**
- * Clean 3D-Tilt Bullion Product Card.
- * Keeps descriptions, melt breakdown, and volume tier tables for the Product Page.
+ * Clean 3D-Tilt Bullion Product Card (Light Theme).
  */
 export const ProductCard: React.FC<ProductCardProps> = ({ product, index = 0 }) => {
   const { spot, addToCart } = useStore();
@@ -78,7 +77,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, index = 0 }) 
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
         style={{ rotateX, rotateY, transformStyle: 'preserve-3d' }}
-        className="group relative flex h-full flex-col justify-between overflow-hidden rounded-3xl border border-white/10 bg-[#141720]/95 p-5 transition-colors hover:border-electric-teal/45 silver-border-glow"
+        className="group relative flex h-full flex-col justify-between overflow-hidden rounded-3xl border border-slate-200 bg-[#F8FAFC] p-5 transition-all hover:border-teal-600/45 hover:bg-white silver-border-glow"
       >
         {/* Cursor-following Metallic Spotlight Sheen */}
         <motion.div
@@ -86,7 +85,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, index = 0 }) 
             background: useTransform(
               [spotX, spotY],
               ([x, y]) =>
-                `radial-gradient(280px circle at ${x}% ${y}%, rgba(233,237,242,0.10), transparent 70%)`
+                `radial-gradient(280px circle at ${x}% ${y}%, rgba(13,148,136,0.08), transparent 70%)`
             ),
           }}
           className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
@@ -94,12 +93,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, index = 0 }) 
 
         {/* Minimal Header Row */}
         <div className="relative z-10 flex items-center justify-between gap-2">
-          <span className="font-mono text-[11px] font-medium text-sterling/75">
+          <span className="font-mono text-[11px] font-medium text-slate-500">
             {formatWeightLabel(product.weight, product.weightUnit)} · {product.purity}
           </span>
 
           {product.isBestSeller && (
-            <span className="rounded-full bg-electric-teal/12 px-2.5 py-0.5 text-[10px] font-semibold text-electric-teal">
+            <span className="rounded-full bg-teal-50 border border-teal-600/20 px-2.5 py-0.5 text-[10px] font-semibold text-teal-700">
               Popular
             </span>
           )}
@@ -108,7 +107,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, index = 0 }) 
         {/* Clean Bullion Visual Stage */}
         <Link
           to={`/product/${product.slug}`}
-          className="relative z-10 my-4 flex h-44 items-center justify-center rounded-2xl bg-linear-to-b from-obsidian/90 to-graphite/35 p-4 border border-white/5 overflow-hidden"
+          className="relative z-10 my-4 flex h-44 items-center justify-center rounded-2xl bg-linear-to-b from-slate-100 to-slate-200/60 p-4 border border-slate-200/70 overflow-hidden"
         >
           <div className="size-36 transition-transform duration-500 group-hover:scale-105">
             <BullionArtwork type={product.visualType} />
@@ -118,18 +117,18 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, index = 0 }) 
         {/* Title + Price + Add */}
         <div className="relative z-10 flex flex-1 flex-col justify-between gap-4">
           <Link to={`/product/${product.slug}`} className="block">
-            <h3 className="font-display text-base font-bold text-[#F5F7FA] leading-snug line-clamp-2 group-hover:text-electric-teal transition-colors">
+            <h3 className="font-display text-base font-bold text-slate-900 leading-snug line-clamp-2 group-hover:text-teal-700 transition-colors">
               {product.shortName}
             </h3>
           </Link>
 
-          <div className="flex items-end justify-between gap-3 border-t border-white/8 pt-3.5">
+          <div className="flex items-end justify-between gap-3 border-t border-slate-200/80 pt-3.5">
             <div>
               <RollingNumber
                 value={unitPrice}
-                className="text-xl font-bold text-[#F5F7FA]"
+                className="text-xl font-bold text-slate-900"
               />
-              <div className="mt-0.5 font-mono text-[10px] text-electric-teal/90">
+              <div className="mt-0.5 font-mono text-[10px] font-medium text-teal-700">
                 As low as +${lowestOverSpot.toFixed(2)}/oz
               </div>
             </div>
@@ -139,8 +138,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, index = 0 }) 
               onClick={handleAdd}
               className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-xs font-bold transition cursor-pointer active:scale-95 ${
                 justAdded
-                  ? 'bg-spot-up text-obsidian'
-                  : 'silver-gradient-bg text-obsidian hover:brightness-110'
+                  ? 'bg-emerald-600 text-white'
+                  : 'silver-gradient-bg text-white hover:brightness-115 shadow-xs'
               }`}
               aria-label={`Add ${product.shortName} to cart`}
             >

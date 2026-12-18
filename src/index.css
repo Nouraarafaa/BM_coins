@@ -1,14 +1,14 @@
 @import "tailwindcss";
 
 @theme {
-  --color-obsidian: #0B0D12;
-  --color-graphite: #1A1D24;
-  --color-graphite-elevated: #222630;
-  --color-sterling: #C0C6CF;
-  --color-bright-silver: #E9EDF2;
-  --color-electric-teal: #2DE1C2;
-  --color-spot-up: #22C55E;
-  --color-spot-down: #EF4444;
+  --color-obsidian: #0F172A;
+  --color-graphite: #F1F5F9;
+  --color-graphite-elevated: #E2E8F0;
+  --color-sterling: #475569;
+  --color-bright-silver: #0F172A;
+  --color-electric-teal: #0D9488;
+  --color-spot-up: #16A34A;
+  --color-spot-down: #DC2626;
 
   --font-display: "Space Grotesk", system-ui, sans-serif;
   --font-sans: "Inter", system-ui, sans-serif;
@@ -18,14 +18,14 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    background-color: #0B0D12;
-    color: #E9EDF2;
+    background-color: #F8FAFC;
+    color: #0F172A;
     font-family: var(--font-sans);
   }
 
   body {
     overflow-x: hidden;
-    background-color: #0B0D12;
+    background-color: #F8FAFC;
   }
 
   h1, h2, h3, h4, .font-display {
@@ -37,30 +37,31 @@
   }
 }
 
-/* PRD Section 7.0 Metallic Gradient */
+/* Brushed chrome/gunmetal gradient for headlines on light surfaces */
 .silver-gradient-text {
-  background: linear-gradient(135deg, #8E949C 0%, #E9EDF2 45%, #9AA1AA 62%, #F5F7FA 100%);
+  background: linear-gradient(135deg, #334155 0%, #0F172A 42%, #64748B 65%, #0F172A 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
+/* Sleek brushed silver metallic surface for primary pill buttons/accents */
 .silver-gradient-bg {
-  background: linear-gradient(135deg, #8E949C 0%, #E9EDF2 45%, #9AA1AA 62%, #F5F7FA 100%);
+  background: linear-gradient(135deg, #0F172A 0%, #1E293B 50%, #334155 100%);
 }
 
 .silver-border-glow {
   box-shadow:
-    inset 0 1px 0 0 rgba(233, 237, 242, 0.14),
-    0 20px 50px -20px rgba(0, 0, 0, 0.85);
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 14px 36px -14px rgba(15, 23, 42, 0.12);
 }
 
-/* Subtle metallic grid backdrop */
+/* Crisp light architectural vault grid */
 .obsidian-grid {
   background-image:
-    radial-gradient(circle at 50% 0%, rgba(45, 225, 194, 0.08), transparent 55%),
-    linear-gradient(to right, rgba(192, 198, 207, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(192, 198, 207, 0.04) 1px, transparent 1px);
+    radial-gradient(circle at 50% 0%, rgba(13, 148, 136, 0.08), transparent 55%),
+    linear-gradient(to right, rgba(15, 23, 42, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
   background-size: 100% 100%, 48px 48px, 48px 48px;
 }
 
@@ -78,20 +79,20 @@
   animation: silver-shimmer 2.4s ease-in-out infinite;
 }
 
-/* Custom sleek scrollbar */
+/* Custom sleek light scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #0B0D12;
+  background: #F1F5F9;
 }
 ::-webkit-scrollbar-thumb {
-  background: #262A34;
+  background: #CBD5E1;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #404656;
+  background: #94A3B8;
 }
 
 @media (prefers-reduced-motion: reduce) {
