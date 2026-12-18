@@ -1,3 +1,5 @@
+'use client';
+
 import { createContext, useContext } from 'react';
 import type {
   CartItem,
@@ -32,6 +34,10 @@ export interface StoreContextValue {
   clearCart: () => void;
   flyingItems: FlyingItemPayload[];
   toastMessage: string | null;
+  activeCategory: string;
+  setActiveCategory: (slug: string) => void;
+  searchQuery: string;
+  setSearchQuery: (query: string) => void;
 }
 
 export const StoreContext = createContext<StoreContextValue | undefined>(

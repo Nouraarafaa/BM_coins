@@ -1,5 +1,7 @@
+'use client';
+
 import React, { useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
 import { Check, Plus, ShoppingBag } from 'lucide-react';
 import { useStore } from '../../context/storeContextDef';
@@ -7,7 +9,6 @@ import type { Product } from '../../types';
 import {
   calculateProductUnitPrice,
   formatWeightLabel,
-  getLowestPremiumOverSpot,
 } from '../../utils/pricing';
 import { BullionArtwork } from '../bullion/BullionArtwork';
 import { RollingNumber } from '../ui/RollingNumber';
@@ -18,7 +19,8 @@ interface ProductCardProps {
 }
 
 /**
- * Clean 3D-Tilt Bullion Product Card (Light Theme).
+ * Boutique Silver Bullion Card (Artsy Silver inspired).
+ * Clean gallery frame with subtle 3D tilt, metallic sheen, and crisp hover Add bar.
  */
 export const ProductCard: React.FC<ProductCardProps> = ({ product, index = 0 }) => {
   const { spot, addToCart } = useStore();
@@ -31,14 +33,13 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, index = 0 }) 
     1,
     spot.globalMarkupPercent
   );
-  const lowestOverSpot = getLowestPremiumOverSpot(product, spot.priceUsdOz);
 
-  // 3D Tilt Motion Values
+  // Subtle 3D Tilt
   const mx = useMotionValue(0.5);
   const my = useMotionValue(0.5);
-  const springCfg = { stiffness: 220, damping: 22 };
-  const rotateX = useSpring(useTransform(my, [0, 1], [6, -6]), springCfg);
-  const rotateY = useSpring(useTransform(mx, [0, 1], [-6, 6]), springCfg);
+  const springCfg = { stiffness: 220, damping: 24 };
+  const rotateX = useSpring(useTransform(my, [0, 1], [4, -4]), springCfg);
+  const rotateY = useSpring(useTransform(mx, [0, 1], [-4, 4]), springCfg);
   const spotX = useSpring(useTransform(mx, [0, 1], [0, 100]), springCfg);
   const spotY = useSpring(useTransform(my, [0, 1], [0, 100]), springCfg);
 
@@ -54,6 +55,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, index = 0 }) 
   };
 
   const handleAdd = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
     const btnRect = e.currentTarget.getBoundingClientRect();
     addToCart(product.id, 1, {
       x: btnRect.left + btnRect.width / 2,
@@ -66,7 +69,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, index = 0 }) 
   return (
     <motion.div
       ref={cardRef}
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 18 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.15 }}
       transition={{ duration: 0.45, delay: Math.min(index * 0.06, 0.3) }}
@@ -77,85 +80,81 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, index = 0 }) 
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
         style={{ rotateX, rotateY, transformStyle: 'preserve-3d' }}
-        className="group relative flex h-full flex-col justify-between overflow-hidden rounded-3xl border border-slate-200 bg-[#F8FAFC] p-5 transition-all hover:border-teal-600/45 hover:bg-white silver-border-glow"
+        className="group relative flex h-full flex-col justify-between border border-[#E6E4DF] bg-white p-4 transition-all hover:border-burgundy/70 silver-border-glow"
       >
-        {/* Cursor-following Metallic Spotlight Sheen */}
+        {/* Subtle Metallic Reflection */}
         <motion.div
           style={{
             background: useTransform(
               [spotX, spotY],
               ([x, y]) =>
-                `radial-gradient(280px circle at ${x}% ${y}%, rgba(13,148,136,0.08), transparent 70%)`
+                `radial-gradient(240px circle at ${x}% ${y}%, rgba(17,17,17,0.03), transparent 70%)`
             ),
           }}
           className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
         />
 
-        {/* Minimal Header Row */}
-        <div className="relative z-10 flex items-center justify-between gap-2">
-          <span className="font-mono text-[11px] font-medium text-slate-500">
+        {/* Top Minimal Label */}
+        <div className="relative z-10 flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.14em] text-sterling">
+          <span>
             {formatWeightLabel(product.weight, product.weightUnit)} · {product.purity}
           </span>
-
           {product.isBestSeller && (
-            <span className="rounded-full bg-teal-50 border border-teal-600/20 px-2.5 py-0.5 text-[10px] font-semibold text-teal-700">
-              Popular
+            <span className="bg-burgundy px-2 py-0.5 text-[9px] font-semibold tracking-[0.18em] text-white">
+              BEST SELLER
             </span>
           )}
         </div>
 
-        {/* Clean Bullion Visual Stage */}
-        <Link
-          to={`/product/${product.slug}`}
-          className="relative z-10 my-4 flex h-44 items-center justify-center rounded-2xl bg-linear-to-b from-slate-100 to-slate-200/60 p-4 border border-slate-200/70 overflow-hidden"
-        >
-          <div className="size-36 transition-transform duration-500 group-hover:scale-105">
-            <BullionArtwork type={product.visualType} />
-          </div>
-        </Link>
+        {/* Clean Gallery Frame + Slide-Up Quick Add */}
+        <div className="relative z-10 my-3.5 overflow-hidden bg-graphite">
+          <Link
+            href={`/product/${product.slug}`}
+            className="flex h-48 items-center justify-center p-5"
+          >
+            <div className="size-36 transition-transform duration-500 group-hover:scale-108">
+              <BullionArtwork type={product.visualType} />
+            </div>
+          </Link>
 
-        {/* Title + Price + Add */}
-        <div className="relative z-10 flex flex-1 flex-col justify-between gap-4">
-          <Link to={`/product/${product.slug}`} className="block">
-            <h3 className="font-display text-base font-bold text-slate-900 leading-snug line-clamp-2 group-hover:text-teal-700 transition-colors">
+          <button
+            type="button"
+            onClick={handleAdd}
+            className={`absolute inset-x-0 bottom-0 flex items-center justify-center gap-2 py-2.5 text-[10px] font-semibold uppercase tracking-[0.2em] transition-all duration-300 cursor-pointer ${
+              justAdded
+                ? 'translate-y-0 bg-spot-up text-white'
+                : 'translate-y-0 lg:translate-y-full lg:group-hover:translate-y-0 bg-obsidian text-white hover:bg-burgundy'
+            }`}
+            aria-label={`Add ${product.shortName} to bag`}
+          >
+            {justAdded ? (
+              <>
+                <Check className="size-3.5 stroke-2.5" />
+                <span>Added to Bag</span>
+              </>
+            ) : (
+              <>
+                <ShoppingBag className="size-3.5" />
+                <span>Quick Add</span>
+                <Plus className="size-3" />
+              </>
+            )}
+          </button>
+        </div>
+
+        {/* Minimal Footer: Title + Live Price */}
+        <div className="relative z-10 flex flex-1 flex-col justify-between gap-2 pt-1">
+          <Link href={`/product/${product.slug}`} className="block">
+            <h3 className="font-serif-display text-lg font-semibold text-obsidian leading-snug line-clamp-2 group-hover:opacity-75 transition-opacity">
               {product.shortName}
             </h3>
           </Link>
 
-          <div className="flex items-end justify-between gap-3 border-t border-slate-200/80 pt-3.5">
-            <div>
-              <RollingNumber
-                value={unitPrice}
-                className="text-xl font-bold text-slate-900"
-              />
-              <div className="mt-0.5 font-mono text-[10px] font-medium text-teal-700">
-                As low as +${lowestOverSpot.toFixed(2)}/oz
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={handleAdd}
-              className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-xs font-bold transition cursor-pointer active:scale-95 ${
-                justAdded
-                  ? 'bg-emerald-600 text-white'
-                  : 'silver-gradient-bg text-white hover:brightness-115 shadow-xs'
-              }`}
-              aria-label={`Add ${product.shortName} to cart`}
-            >
-              {justAdded ? (
-                <>
-                  <Check className="size-3.5 stroke-2.5" />
-                  <span>Added</span>
-                </>
-              ) : (
-                <>
-                  <ShoppingBag className="size-3.5" />
-                  <span>Add</span>
-                  <Plus className="size-3 -ml-0.5" />
-                </>
-              )}
-            </button>
+          <div className="border-t border-[#F0EFEA] pt-2.5">
+            <RollingNumber
+              value={unitPrice}
+              className="text-base font-bold text-obsidian"
+            />
           </div>
         </div>
       </motion.article>

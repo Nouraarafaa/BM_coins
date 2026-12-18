@@ -1,3 +1,5 @@
+'use client';
+
 import React from 'react';
 import type { BullionVisualType } from '../../types';
 
@@ -124,7 +126,7 @@ export const BullionArtwork: React.FC<BullionArtworkProps> = ({
           x="110"
           y="144"
           textAnchor="middle"
-          fill="#2DE1C2"
+          fill="#C0C6CF"
           fontSize="7.8"
           fontWeight="600"
           letterSpacing="1.4"
@@ -318,7 +320,7 @@ export const BullionArtwork: React.FC<BullionArtworkProps> = ({
         x="110"
         y="155"
         textAnchor="middle"
-        fill="#2DE1C2"
+        fill="#C0C6CF"
         fontSize="7.2"
         fontWeight="600"
         letterSpacing="1.3"

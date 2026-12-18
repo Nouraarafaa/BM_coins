@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 
@@ -40,9 +42,9 @@ export const RollingNumber: React.FC<RollingNumberProps> = ({
 
   const flashClass =
     flash === 'up'
-      ? 'text-emerald-600'
+      ? 'text-spot-up'
       : flash === 'down'
-      ? 'text-rose-600'
+      ? 'text-spot-down'
       : '';
 
   return (

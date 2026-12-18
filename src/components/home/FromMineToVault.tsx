@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { Activity, Gem, Lock, ShieldCheck } from 'lucide-react';
@@ -46,7 +48,7 @@ export const FromMineToVault: React.FC = () => {
       ref={containerRef}
       className="relative border-y border-white/8 bg-[#0E1118] py-20 overflow-hidden"
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
+      <div className="mx-auto w-full max-w-[1600px] px-4 sm:px-10 xl:px-16">
         <div className="max-w-2xl">
           <span className="text-xs font-semibold uppercase tracking-[0.2em] text-electric-teal">
             From Mine to Vault

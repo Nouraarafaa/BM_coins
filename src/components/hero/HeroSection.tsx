@@ -1,6 +1,8 @@
+'use client';
+
 import React from 'react';
 import { motion } from 'framer-motion';
-import { ArrowRight, ArrowDownRight, ArrowUpRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { useStore } from '../../context/storeContextDef';
 import { RollingNumber } from '../ui/RollingNumber';
 import { HeroCoin3D } from './HeroCoin3D';
@@ -12,89 +14,87 @@ export const HeroSection: React.FC = () => {
   return (
     <section
       id="top"
-      className="border-b border-slate-200 bg-linear-to-b from-white to-[#F8FAFC] py-14 sm:py-20"
+      className="flex min-h-[calc(100svh-6.5rem)] sm:min-h-[calc(100svh-7rem)] items-center bg-graphite py-8 sm:py-12 overflow-hidden"
     >
-      <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12">
-        {/* Left: Clear Headline + Real-Time Pricing */}
+      <div className="mx-auto grid w-full max-w-[1600px] items-center gap-8 px-4 sm:gap-10 sm:px-10 lg:grid-cols-12 lg:gap-12 xl:px-16">
+        {/* Left: Artsy-style Luxury Editorial Typography */}
         <motion.div
-          initial={{ opacity: 0, y: 18 }}
+          initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-          className="lg:col-span-7"
+          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+          className="lg:col-span-6"
         >
-          {/* Real-Time Spot Readout */}
-          <div className="inline-flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-2.5 shadow-sm">
-            <span className="relative flex size-2.5">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-teal-500 opacity-75" />
-              <span className="relative inline-flex size-2.5 rounded-full bg-teal-600" />
-            </span>
+          <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.22em] sm:tracking-[0.26em] text-burgundy">
+            999.9 Fine Silver Collection
+          </p>
 
-            <div className="flex flex-wrap items-baseline gap-2.5">
-              <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                Live Silver Spot
+          <h1 className="mt-3 sm:mt-4 font-serif-display text-[2.65rem] font-semibold tracking-tight text-obsidian sm:text-6xl lg:text-7xl leading-[0.98]">
+            Timeless Silver,
+            <br />
+            <span className="italic font-medium burgundy-gradient-text">
+              Priced Live.
+            </span>
+          </h1>
+
+          <p className="mt-4 sm:mt-5 max-w-md text-sm sm:text-base text-sterling leading-relaxed">
+            Curated sovereign coins, minted bars, and collectible rounds updated every moment directly off the live global spot price.
+          </p>
+
+          {/* Boutique Rectangular CTA */}
+          <div className="mt-6 sm:mt-8 flex flex-wrap items-center gap-6">
+            <motion.a
+              href="#featured-bullion"
+              whileHover={{ y: -2 }}
+              whileTap={{ scale: 0.98 }}
+              className="group inline-flex w-full sm:w-auto items-center justify-center gap-3 bg-obsidian px-7 py-3.5 sm:px-8 sm:py-4 text-xs font-semibold uppercase tracking-[0.2em] text-white transition hover:bg-burgundy"
+            >
+              <span>Shop Silver</span>
+              <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
+            </motion.a>
+          </div>
+
+          {/* Minimal Live Spot Readout */}
+          <div className="mt-7 sm:mt-10 flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-[#DCDAD3] pt-4 sm:pt-5 sm:inline-flex">
+            <div>
+              <span className="block text-[10px] font-semibold uppercase tracking-[0.2em] text-sterling">
+                Live Spot (XAG)
               </span>
               <RollingNumber
                 value={spot.priceUsdOz}
                 suffix="/oz"
-                className="text-lg font-bold text-slate-900"
+                className="mt-0.5 text-xl font-bold text-obsidian"
               />
+            </div>
+
+            <div className="h-8 w-px bg-[#DCDAD3]" />
+
+            <div>
+              <span className="block text-[10px] font-semibold uppercase tracking-[0.2em] text-sterling">
+                24H Change
+              </span>
               <span
-                className={`inline-flex items-center gap-0.5 font-mono text-xs font-semibold ${
-                  isUp ? 'text-emerald-600' : 'text-rose-600'
+                className={`mt-0.5 block font-mono text-sm font-semibold ${
+                  isUp ? 'text-spot-up' : 'text-spot-down'
                 }`}
               >
-                {isUp ? (
-                  <ArrowUpRight className="size-3.5" />
-                ) : (
-                  <ArrowDownRight className="size-3.5" />
-                )}
                 {isUp ? '+' : ''}
                 {spot.changeUsd.toFixed(2)} ({isUp ? '+' : ''}
                 {spot.changePercent.toFixed(2)}%)
               </span>
             </div>
           </div>
-
-          {/* Simple Bold Headline */}
-          <h1 className="mt-7 font-display text-4xl font-bold tracking-tight text-slate-900 sm:text-6xl leading-[1.05]">
-            Real Silver.
-            <br />
-            <span className="silver-gradient-text">Live Market Prices.</span>
-          </h1>
-
-          <p className="mt-4 max-w-lg text-base sm:text-lg text-slate-600">
-            Investment-grade coins and bars priced automatically every second off live XAG/USD spot.
-          </p>
-
-          {/* Clean CTAs */}
-          <div className="mt-8 flex flex-wrap items-center gap-3.5">
-            <motion.a
-              href="#featured-bullion"
-              whileHover={{ y: -2 }}
-              whileTap={{ scale: 0.98 }}
-              className="group inline-flex items-center gap-2.5 rounded-full bg-slate-900 px-7 py-3.5 text-sm font-semibold text-white shadow-lg shadow-slate-900/15 transition hover:bg-teal-700"
-            >
-              <span>Shop Silver</span>
-              <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
-            </motion.a>
-
-            <a
-              href="#spot-hub"
-              className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-6 py-3.5 text-sm font-semibold text-slate-700 hover:border-slate-300 hover:text-slate-900 transition"
-            >
-              Live Chart &amp; Calculator
-            </a>
-          </div>
         </motion.div>
 
-        {/* Right: Clean Animated 3D Silver Coin */}
+        {/* Right: Creative Animated Multi-Coin Sculptural Composition */}
         <motion.div
-          initial={{ opacity: 0, scale: 0.94 }}
+          initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.6, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-          className="lg:col-span-5"
+          transition={{ duration: 0.75, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+          className="lg:col-span-6 flex justify-center lg:justify-end"
         >
-          <HeroCoin3D />
+          <div className="w-full max-w-xl xl:max-w-[680px]">
+            <HeroCoin3D />
+          </div>
         </motion.div>
       </div>
     </section>

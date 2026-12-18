@@ -1,0 +1,128 @@
+@import "tailwindcss";
+
+@theme {
+  --color-obsidian: #111111;
+  --color-graphite: #F7F6F3;
+  --color-graphite-elevated: #ECEAE4;
+  --color-sterling: #6B6B6B;
+  --color-bright-silver: #111111;
+  --color-electric-teal: #C85A6E;
+  --color-burgundy: #7A1E2E;
+  --color-burgundy-light: #C85A6E;
+  --color-burgundy-soft: #F7ECEF;
+  --color-spot-up: #15803D;
+  --color-spot-down: #B91C1C;
+
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #FFFFFF;
+    color: #111111;
+    font-family: var(--font-sans);
+  }
+
+  body {
+    overflow-x: hidden;
+    background-color: #FFFFFF;
+  }
+
+  h1, h2, h3, .font-serif-display {
+    font-family: var(--font-display);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Brushed metallic silver + deep burgundy headline accent */
+.silver-gradient-text {
+  background: linear-gradient(135deg, #52525B 0%, #111111 45%, #71717A 68%, #18181B 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.burgundy-gradient-text {
+  background: linear-gradient(135deg, #56121E 0%, #9E2A3F 48%, #6D1928 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.silver-gradient-bg {
+  background: linear-gradient(135deg, #111111 0%, #27272A 50%, #111111 100%);
+}
+
+.silver-border-glow {
+  box-shadow: 0 10px 30px -15px rgba(17, 17, 17, 0.08);
+}
+
+/* Silver shimmer sweep for hover & metallic reflections */
+@keyframes silver-shimmer {
+  0% {
+    transform: translateX(-120%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-20deg);
+  }
+}
+
+.animate-silver-shimmer {
+  animation: silver-shimmer 2.4s ease-in-out infinite;
+}
+
+@keyframes ticker-marquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-ticker-marquee {
+  animation: ticker-marquee 30s linear infinite;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Minimal luxury scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: #F7F6F3;
+}
+::-webkit-scrollbar-thumb {
+  background: #D4D2CC;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #7A1E2E;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

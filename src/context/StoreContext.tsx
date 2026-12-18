@@ -1,10 +1,17 @@
+'use client';
+
 import React, {
   useCallback,
   useEffect,
   useMemo,
   useState,
+  useSyncExternalStore,
 } from 'react';
-import { INITIAL_SPOT_STATE } from '../data/mockData';
+import {
+  INITIAL_SPOT_STATE,
+  MOCK_CATEGORIES,
+  MOCK_PRODUCTS,
+} from '../data/mockData';
 import { bullionApi } from '../services/bullionApi';
 import type {
   CartItem,
@@ -17,6 +24,54 @@ import { calculateProductUnitPrice, roundUsd } from '../utils/pricing';
 import { StoreContext } from './storeContextDef';
 
 const CART_STORAGE_KEY = 'bmcoins_cart_v1';
+const EMPTY_CART: CartItem[] = [];
+const cartListeners = new Set<() => void>();
+let cachedRawCart: string | null = null;
+let cachedParsedCart: CartItem[] = EMPTY_CART;
+
+function readCartSnapshot(): CartItem[] {
+  if (typeof window === 'undefined') return EMPTY_CART;
+  try {
+    const raw = localStorage.getItem(CART_STORAGE_KEY);
+    if (raw === cachedRawCart) return cachedParsedCart;
+    cachedRawCart = raw;
+    cachedParsedCart = raw ? (JSON.parse(raw) as CartItem[]) : EMPTY_CART;
+    return cachedParsedCart;
+  } catch {
+    return EMPTY_CART;
+  }
+}
+
+function writeCartStorage(nextCart: CartItem[]): void {
+  try {
+    const raw = JSON.stringify(nextCart);
+    cachedRawCart = raw;
+    cachedParsedCart = nextCart;
+    localStorage.setItem(CART_STORAGE_KEY, raw);
+  } catch {
+    // ignore storage errors
+  }
+  cartListeners.forEach((listener) => listener());
+}
+
+function subscribeCart(listener: () => void): () => void {
+  cartListeners.add(listener);
+  const onStorage = (e: StorageEvent) => {
+    if (e.key === CART_STORAGE_KEY) {
+      cachedRawCart = null;
+      listener();
+    }
+  };
+  window.addEventListener('storage', onStorage);
+  return () => {
+    cartListeners.delete(listener);
+    window.removeEventListener('storage', onStorage);
+  };
+}
+
+function getServerCartSnapshot(): CartItem[] {
+  return EMPTY_CART;
+}
 
 export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
@@ -29,23 +84,27 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
   const [secondsAgo, setSecondsAgo] = useState<number>(0);
   const [isLivePaused, setIsLivePaused] = useState<boolean>(false);
 
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [products, setProducts] = useState<Product[]>([]);
+  const [categories, setCategories] = useState<Category[]>(() =>
+    MOCK_CATEGORIES.filter((c) => c.isActive).sort(
+      (a, b) => a.sortOrder - b.sortOrder
+    )
+  );
+  const [products, setProducts] = useState<Product[]>(() =>
+    MOCK_PRODUCTS.filter((p) => p.isActive)
+  );
+  const [activeCategory, setActiveCategory] = useState<string>('all');
+  const [searchQuery, setSearchQuery] = useState<string>('');
   const [isCartOpen, setIsCartOpen] = useState<boolean>(false);
   const [flyingItems, setFlyingItems] = useState<FlyingItemPayload[]>([]);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
-  const [cart, setCart] = useState<CartItem[]>(() => {
-    try {
-      const saved = localStorage.getItem(CART_STORAGE_KEY);
-      if (saved) return JSON.parse(saved) as CartItem[];
-    } catch {
-      // ignore storage errors
-    }
-    return [];
-  });
+  const cart = useSyncExternalStore(
+    subscribeCart,
+    readCartSnapshot,
+    getServerCartSnapshot
+  );
 
-  // Load initial mock catalog via API abstraction
+  // Load catalog via API abstraction
   useEffect(() => {
     let active = true;
     Promise.all([bullionApi.getCategories(), bullionApi.getProducts()]).then(
@@ -59,15 +118,6 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
       active = false;
     };
   }, []);
-
-  // Persist cart to localStorage
-  useEffect(() => {
-    try {
-      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
-    } catch {
-      // ignore storage errors
-    }
-  }, [cart]);
 
   const simulateSpotTick = useCallback((deltaOverride?: number) => {
     setSpot((prev) => {
@@ -140,20 +190,16 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
       originRect?: { x: number; y: number }
     ) => {
       const product = products.find((p) => p.id === productId);
-      setCart((prev) => {
-        const existing = prev.find((item) => item.productId === productId);
-        if (existing) {
-          return prev.map((item) =>
+      const current = readCartSnapshot();
+      const existing = current.find((item) => item.productId === productId);
+      const nextCart = existing
+        ? current.map((item) =>
             item.productId === productId
               ? { ...item, quantity: item.quantity + quantity }
               : item
-          );
-        }
-        return [
-          ...prev,
-          { productId, quantity, addedAt: Date.now() },
-        ];
-      });
+          )
+        : [...current, { productId, quantity, addedAt: Date.now() }];
+      writeCartStorage(nextCart);
 
       if (originRect) {
         const id = `${productId}-${Date.now()}`;
@@ -179,23 +225,24 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
   );
 
   const updateCartQty = useCallback((productId: string, quantity: number) => {
+    const current = readCartSnapshot();
     if (quantity <= 0) {
-      setCart((prev) => prev.filter((i) => i.productId !== productId));
+      writeCartStorage(current.filter((i) => i.productId !== productId));
       return;
     }
-    setCart((prev) =>
-      prev.map((item) =>
+    writeCartStorage(
+      current.map((item) =>
         item.productId === productId ? { ...item, quantity } : item
       )
     );
   }, []);
 
   const removeFromCart = useCallback((productId: string) => {
-    setCart((prev) => prev.filter((item) => item.productId !== productId));
+    writeCartStorage(readCartSnapshot().filter((item) => item.productId !== productId));
   }, []);
 
   const clearCart = useCallback(() => {
-    setCart([]);
+    writeCartStorage([]);
   }, []);
 
   const cartCount = useMemo(
@@ -242,6 +289,10 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
         clearCart,
         flyingItems,
         toastMessage,
+        activeCategory,
+        setActiveCategory,
+        searchQuery,
+        setSearchQuery,
       }}
     >
       {children}
