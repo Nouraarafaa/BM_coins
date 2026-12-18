@@ -110,7 +110,7 @@ export const HeroCoin3D: React.FC = () => {
                 backfaceVisibility: 'hidden',
                 transform: 'rotateY(180deg)',
               }}
-              className="absolute inset-0 rounded-full border-[6px] border-sterling bg-linear-to-br from-[#282E3A] via-[#131720] to-[#0B0D12] p-6 flex flex-col items-center justify-center text-center shadow-[0_30px_80px_-15px_rgba(0,0,0,0.9)]"
+              className="absolute inset-0 rounded-full border-6 border-sterling bg-linear-to-br from-[#282E3A] via-[#131720] to-obsidian p-6 flex flex-col items-center justify-center text-center shadow-[0_30px_80px_-15px_rgba(0,0,0,0.9)]"
             >
               <div className="size-full rounded-full border border-dashed border-sterling/35 flex flex-col items-center justify-center px-4">
                 <ShieldCheck className="size-8 text-electric-teal mb-2" />
@@ -125,7 +125,7 @@ export const HeroCoin3D: React.FC = () => {
                 </span>
                 <div className="my-3 h-px w-24 bg-white/15" />
                 <span className="font-mono text-[10px] text-sterling/65">
-                  31.1035 GRAMS · XAG
+                  31.1035 GRAMS Â· XAG
                 </span>
                 <span className="mt-1 font-mono text-[10px] text-sterling/50">
                   SERIAL #BM-2026-001
@@ -140,10 +140,10 @@ export const HeroCoin3D: React.FC = () => {
       <button
         type="button"
         onClick={() => setFlipped((f) => !f)}
-        className="mt-5 inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#1A1D24]/80 px-3.5 py-1.5 text-[11px] font-medium text-[#C0C6CF] hover:border-[#2DE1C2]/40 hover:text-[#F5F7FA] transition cursor-pointer"
+        className="mt-5 inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-graphite/80 px-3.5 py-1.5 text-[11px] font-medium text-sterling hover:border-electric-teal/40 hover:text-[#F5F7FA] transition cursor-pointer"
       >
         <RefreshCw className="size-3 text-electric-teal" />
-        Move cursor to tilt · Click coin to flip
+        Move cursor to tilt Â· Click coin to flip
       </button>
     </div>
   );

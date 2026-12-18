@@ -40,9 +40,9 @@ export const RollingNumber: React.FC<RollingNumberProps> = ({
 
   const flashClass =
     flash === 'up'
-      ? 'text-[#22C55E]'
+      ? 'text-spot-up'
       : flash === 'down'
-      ? 'text-[#EF4444]'
+      ? 'text-spot-down'
       : '';
 
   return (

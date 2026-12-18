@@ -68,11 +68,11 @@ export const FeaturedBullionSection: React.FC<FeaturedBullionSectionProps> = ({
   }, [categories]);
 
   return (
-    <section id="featured-bullion" className="border-b border-white/10 bg-[#0B0D12] py-16 sm:py-20">
+    <section id="featured-bullion" className="border-b border-white/10 bg-obsidian py-16 sm:py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="mb-8 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-[#2DE1C2]">
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-electric-teal">
             <SlidersHorizontal className="size-3.5" /> Live Inventory
           </span>
           <h2 className="mt-2 font-display text-2xl sm:text-3xl font-bold text-[#F5F7FA]">
@@ -83,20 +83,20 @@ export const FeaturedBullionSection: React.FC<FeaturedBullionSectionProps> = ({
         {/* Search & Sort Controls */}
         <div className="flex flex-wrap items-center gap-3">
           <div className="relative flex-1 sm:w-64 sm:flex-none">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-[#C0C6CF]/55" />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-sterling/55" />
             <input
               id="bullion-search-input"
               type="text"
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder="Search Eagles, 10 oz, Maple..."
-              className="w-full rounded-full border border-white/12 bg-[#141720] py-2 pl-10 pr-8 text-xs text-[#F5F7FA] placeholder:text-[#C0C6CF]/45 focus:border-[#2DE1C2] focus:outline-none"
+              className="w-full rounded-full border border-white/12 bg-[#141720] py-2 pl-10 pr-8 text-xs text-[#F5F7FA] placeholder:text-sterling/45 focus:border-electric-teal focus:outline-none"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => onSearchChange('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#C0C6CF]/60 hover:text-white cursor-pointer"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-sterling/60 hover:text-white cursor-pointer"
                 aria-label="Clear search"
               >
                 <X className="size-3.5" />
@@ -105,11 +105,11 @@ export const FeaturedBullionSection: React.FC<FeaturedBullionSectionProps> = ({
           </div>
 
           <div className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-[#141720] px-3 py-1.5 text-xs">
-            <ArrowUpDown className="size-3.5 text-[#2DE1C2]" />
+            <ArrowUpDown className="size-3.5 text-electric-teal" />
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as SortOption)}
-              className="bg-transparent text-xs font-medium text-[#E9EDF2] focus:outline-none cursor-pointer"
+              className="bg-transparent text-xs font-medium text-bright-silver focus:outline-none cursor-pointer"
               aria-label="Sort products"
             >
               <option value="featured" className="bg-[#141720]">
@@ -140,8 +140,8 @@ export const FeaturedBullionSection: React.FC<FeaturedBullionSectionProps> = ({
               onClick={() => onSelectCategory(pill.slug)}
               className={`rounded-full px-4 py-1.5 text-xs font-semibold transition cursor-pointer ${
                 active
-                  ? 'bg-[#2DE1C2] text-[#0B0D12]'
-                  : 'border border-white/10 bg-[#141720] text-[#C0C6CF] hover:border-white/25 hover:text-[#F5F7FA]'
+                  ? 'bg-electric-teal text-obsidian'
+                  : 'border border-white/10 bg-[#141720] text-sterling hover:border-white/25 hover:text-[#F5F7FA]'
               }`}
             >
               {pill.label}
@@ -156,7 +156,7 @@ export const FeaturedBullionSection: React.FC<FeaturedBullionSectionProps> = ({
           <p className="font-display text-lg font-semibold text-[#F5F7FA]">
             No silver products match your filter.
           </p>
-          <p className="mt-1 text-sm text-[#C0C6CF]/70">
+          <p className="mt-1 text-sm text-sterling/70">
             Try clearing your search or switching back to All Silver.
           </p>
           <button
@@ -165,7 +165,7 @@ export const FeaturedBullionSection: React.FC<FeaturedBullionSectionProps> = ({
               onSelectCategory('all');
               onSearchChange('');
             }}
-            className="mt-4 rounded-full bg-[#2DE1C2] px-5 py-2 text-xs font-bold text-[#0B0D12] cursor-pointer"
+            className="mt-4 rounded-full bg-electric-teal px-5 py-2 text-xs font-bold text-obsidian cursor-pointer"
           >
             Reset Filters
           </button>

@@ -12,7 +12,7 @@ const STATS = [
 
 export const WhyAndReviewsSection: React.FC = () => {
   return (
-    <section className="bg-[#0B0D12] py-16 sm:py-20">
+    <section className="bg-obsidian py-16 sm:py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         {/* KPI Stat Strip */}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 pb-16 border-b border-white/10">
@@ -31,7 +31,7 @@ export const WhyAndReviewsSection: React.FC = () => {
             <div className="mt-1 text-sm font-semibold text-[#F5F7FA]">
               {st.label}
             </div>
-            <div className="mt-0.5 text-xs text-[#C0C6CF]/60">{st.sub}</div>
+            <div className="mt-0.5 text-xs text-sterling/60">{st.sub}</div>
           </motion.div>
         ))}
       </div>
@@ -39,15 +39,15 @@ export const WhyAndReviewsSection: React.FC = () => {
       {/* Reviews Header */}
       <div className="mt-16 mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#2DE1C2]">
+          <span className="text-xs font-semibold uppercase tracking-[0.2em] text-electric-teal">
             US Stacker Feedback
           </span>
           <h2 className="mt-2 font-display text-2xl sm:text-3xl font-bold text-[#F5F7FA]">
             Trusted by Private Collectors &amp; Bullion Stackers
           </h2>
         </div>
-        <div className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#141720] px-3.5 py-1.5 text-xs font-mono text-[#E9EDF2]">
-          <Star className="size-3.5 fill-[#2DE1C2] text-[#2DE1C2]" />
+        <div className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#141720] px-3.5 py-1.5 text-xs font-mono text-bright-silver">
+          <Star className="size-3.5 fill-electric-teal text-electric-teal" />
           <span>4.9 / 5.0 Verified Orders</span>
         </div>
       </div>
@@ -69,11 +69,11 @@ export const WhyAndReviewsSection: React.FC = () => {
                   {Array.from({ length: rev.rating }).map((_, s) => (
                     <Star
                       key={s}
-                      className="size-3.5 fill-[#2DE1C2] text-[#2DE1C2]"
+                      className="size-3.5 fill-electric-teal text-electric-teal"
                     />
                   ))}
                 </div>
-                <span className="text-[11px] font-mono text-[#C0C6CF]/55">
+                <span className="text-[11px] font-mono text-sterling/55">
                   {rev.date}
                 </span>
               </div>
@@ -81,7 +81,7 @@ export const WhyAndReviewsSection: React.FC = () => {
               <h3 className="mt-3 font-display text-base font-bold text-[#F5F7FA]">
                 {rev.title}
               </h3>
-              <p className="mt-2 text-xs sm:text-sm text-[#C0C6CF]/80 leading-relaxed">
+              <p className="mt-2 text-xs sm:text-sm text-sterling/80 leading-relaxed">
                 &ldquo;{rev.comment}&rdquo;
               </p>
             </div>
@@ -89,9 +89,9 @@ export const WhyAndReviewsSection: React.FC = () => {
             <div className="mt-5 border-t border-white/8 pt-4 flex items-center justify-between text-xs">
               <div>
                 <div className="font-semibold text-[#F5F7FA]">{rev.author}</div>
-                <div className="text-[#C0C6CF]/60">{rev.location}</div>
+                <div className="text-sterling/60">{rev.location}</div>
               </div>
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#22C55E]/12 px-2.5 py-1 text-[10px] font-medium text-[#22C55E]">
+              <span className="inline-flex items-center gap-1 rounded-full bg-spot-up/12 px-2.5 py-1 text-[10px] font-medium text-spot-up">
                 <CheckCircle2 className="size-3" />
                 Verified Buyer
               </span>

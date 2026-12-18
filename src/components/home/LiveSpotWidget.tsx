@@ -80,7 +80,7 @@ export const LiveSpotWidget: React.FC = () => {
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-[#2DE1C2]">
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-electric-teal">
             <TrendingUp className="size-3.5" /> Live Bullion Market Hub
           </span>
           <h2 className="mt-2 font-display text-2xl sm:text-3xl font-bold text-[#F5F7FA]">
@@ -99,10 +99,10 @@ export const LiveSpotWidget: React.FC = () => {
               key={u.label}
               className="rounded-xl border border-white/10 bg-[#141720] px-3.5 py-2"
             >
-              <div className="text-[10px] uppercase tracking-wider text-[#C0C6CF]/60">
+              <div className="text-[10px] uppercase tracking-wider text-sterling/60">
                 1 {u.label}
               </div>
-              <div className="font-mono text-sm font-semibold text-[#E9EDF2] tabular-nums">
+              <div className="font-mono text-sm font-semibold text-bright-silver tabular-nums">
                 {u.value}
               </div>
             </div>
@@ -121,22 +121,22 @@ export const LiveSpotWidget: React.FC = () => {
         >
           <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
             <div>
-              <div className="text-xs text-[#C0C6CF]/70 font-mono">
-                {activePoint ? activePoint.label : 'Live'} · XAG/USD
+              <div className="text-xs text-sterling/70 font-mono">
+                {activePoint ? activePoint.label : 'Live'} Â· XAG/USD
               </div>
               <div className="mt-0.5 flex items-baseline gap-3">
                 <RollingNumber
                   value={activePoint ? activePoint.price : spot.priceUsdOz}
                   className="text-2xl sm:text-3xl font-bold text-[#F5F7FA]"
                 />
-                <span className="text-xs font-mono text-[#C0C6CF]/65">
-                  Range: {formatUsd(minVal)} – {formatUsd(maxVal)}
+                <span className="text-xs font-mono text-sterling/65">
+                  Range: {formatUsd(minVal)} â€“ {formatUsd(maxVal)}
                 </span>
               </div>
             </div>
 
             {/* Range Tabs */}
-            <div className="inline-flex rounded-full border border-white/10 bg-[#0B0D12] p-1">
+            <div className="inline-flex rounded-full border border-white/10 bg-obsidian p-1">
               {RANGES.map((r) => (
                 <button
                   key={r}
@@ -144,15 +144,15 @@ export const LiveSpotWidget: React.FC = () => {
                   onClick={() => setRange(r)}
                   className={`relative rounded-full px-3 py-1 text-xs font-mono font-medium transition cursor-pointer ${
                     range === r
-                      ? 'text-[#0B0D12]'
-                      : 'text-[#C0C6CF]/75 hover:text-[#F5F7FA]'
+                      ? 'text-obsidian'
+                      : 'text-sterling/75 hover:text-[#F5F7FA]'
                   }`}
                 >
                   {range === r && (
                     <motion.span
                       layoutId="spot-range-pill"
                       transition={{ type: 'spring', stiffness: 400, damping: 30 }}
-                      className="absolute inset-0 rounded-full bg-[#2DE1C2]"
+                      className="absolute inset-0 rounded-full bg-electric-teal"
                     />
                   )}
                   <span className="relative z-10">{r}</span>
@@ -248,10 +248,10 @@ export const LiveSpotWidget: React.FC = () => {
             </svg>
           </div>
 
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/8 pt-3 text-xs text-[#C0C6CF]/70 font-mono">
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/8 pt-3 text-xs text-sterling/70 font-mono">
             <span>24H High: {formatUsd(spot.high24h)}</span>
             <span>24H Low: {formatUsd(spot.low24h)}</span>
-            <span className="text-[#2DE1C2]">Source: {spot.provider}</span>
+            <span className="text-electric-teal">Source: {spot.provider}</span>
           </div>
         </motion.div>
 
@@ -265,14 +265,14 @@ export const LiveSpotWidget: React.FC = () => {
         >
           <div>
             <div className="flex items-center gap-2.5">
-              <div className="flex size-9 items-center justify-center rounded-xl bg-[#2DE1C2]/15 text-[#2DE1C2]">
+              <div className="flex size-9 items-center justify-center rounded-xl bg-electric-teal/15 text-electric-teal">
                 <Calculator className="size-4" />
               </div>
               <div>
                 <h3 className="font-display text-lg font-bold text-[#F5F7FA]">
                   Silver Melt Calculator
                 </h3>
-                <p className="text-xs text-[#C0C6CF]/70">
+                <p className="text-xs text-sterling/70">
                   Compute pure melt value at live spot
                 </p>
               </div>
@@ -281,7 +281,7 @@ export const LiveSpotWidget: React.FC = () => {
             <div className="mt-6 space-y-4">
               {/* Weight & Unit */}
               <div>
-                <label className="block text-xs font-medium text-[#C0C6CF] mb-1.5">
+                <label className="block text-xs font-medium text-sterling mb-1.5">
                   Weight &amp; Unit
                 </label>
                 <div className="flex gap-2">
@@ -291,10 +291,10 @@ export const LiveSpotWidget: React.FC = () => {
                     step="any"
                     value={calcWeight}
                     onChange={(e) => setCalcWeight(e.target.value)}
-                    className="w-full rounded-xl border border-white/12 bg-[#0B0D12] px-3.5 py-2.5 font-mono text-sm text-[#F5F7FA] focus:border-[#2DE1C2] focus:outline-none"
+                    className="w-full rounded-xl border border-white/12 bg-obsidian px-3.5 py-2.5 font-mono text-sm text-[#F5F7FA] focus:border-electric-teal focus:outline-none"
                     placeholder="Enter weight"
                   />
-                  <div className="inline-flex rounded-xl border border-white/12 bg-[#0B0D12] p-1">
+                  <div className="inline-flex rounded-xl border border-white/12 bg-obsidian p-1">
                     {(['oz', 'g', 'kg'] as WeightUnit[]).map((u) => (
                       <button
                         key={u}
@@ -302,8 +302,8 @@ export const LiveSpotWidget: React.FC = () => {
                         onClick={() => setCalcUnit(u)}
                         className={`rounded-lg px-3 py-1.5 font-mono text-xs font-semibold transition cursor-pointer ${
                           calcUnit === u
-                            ? 'bg-[#2DE1C2] text-[#0B0D12]'
-                            : 'text-[#C0C6CF] hover:text-[#F5F7FA]'
+                            ? 'bg-electric-teal text-obsidian'
+                            : 'text-sterling hover:text-[#F5F7FA]'
                         }`}
                       >
                         {u}
@@ -315,7 +315,7 @@ export const LiveSpotWidget: React.FC = () => {
 
               {/* Purity Presets */}
               <div>
-                <label className="block text-xs font-medium text-[#C0C6CF] mb-1.5">
+                <label className="block text-xs font-medium text-sterling mb-1.5">
                   Silver Purity (Fineness)
                 </label>
                 <div className="grid grid-cols-4 gap-2">
@@ -331,8 +331,8 @@ export const LiveSpotWidget: React.FC = () => {
                       onClick={() => setCalcPurity(p.val)}
                       className={`rounded-xl border py-2 font-mono text-xs font-semibold transition cursor-pointer ${
                         calcPurity === p.val
-                          ? 'border-[#2DE1C2] bg-[#2DE1C2]/15 text-[#2DE1C2]'
-                          : 'border-white/10 bg-[#0B0D12] text-[#C0C6CF] hover:border-white/25'
+                          ? 'border-electric-teal bg-electric-teal/15 text-electric-teal'
+                          : 'border-white/10 bg-obsidian text-sterling hover:border-white/25'
                       }`}
                     >
                       {p.label}
@@ -344,8 +344,8 @@ export const LiveSpotWidget: React.FC = () => {
           </div>
 
           {/* Result Box */}
-          <div className="mt-6 rounded-2xl border border-[#2DE1C2]/25 bg-gradient-to-br from-[#0B0D12] to-[#1A1D24] p-4">
-            <div className="flex items-center justify-between text-xs text-[#C0C6CF]/70">
+          <div className="mt-6 rounded-2xl border border-electric-teal/25 bg-linear-to-br from-obsidian to-graphite p-4">
+            <div className="flex items-center justify-between text-xs text-sterling/70">
               <span>Live Melt Value</span>
               <span className="font-mono">
                 {weightInOz.toFixed(3)} troy oz gross
@@ -354,11 +354,11 @@ export const LiveSpotWidget: React.FC = () => {
             <div className="mt-1.5">
               <RollingNumber
                 value={meltResult}
-                className="text-3xl font-bold text-[#2DE1C2]"
+                className="text-3xl font-bold text-electric-teal"
               />
             </div>
-            <p className="mt-1.5 text-[11px] text-[#C0C6CF]/60 font-mono">
-              Formula: Spot ({formatUsd(spot.priceUsdOz)}) × {weightInOz.toFixed(3)} oz × {calcPurity}
+            <p className="mt-1.5 text-[11px] text-sterling/60 font-mono">
+              Formula: Spot ({formatUsd(spot.priceUsdOz)}) Ã— {weightInOz.toFixed(3)} oz Ã— {calcPurity}
             </p>
           </div>
         </motion.div>

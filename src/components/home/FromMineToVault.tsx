@@ -48,13 +48,13 @@ export const FromMineToVault: React.FC = () => {
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="max-w-2xl">
-          <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#2DE1C2]">
+          <span className="text-xs font-semibold uppercase tracking-[0.2em] text-electric-teal">
             From Mine to Vault
           </span>
           <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold text-[#F5F7FA]">
             Built for Transparency at Every Ounce
           </h2>
-          <p className="mt-3 text-sm sm:text-base text-[#C0C6CF]/75">
+          <p className="mt-3 text-sm sm:text-base text-sterling/75">
             Scroll through how physical bullion moves from sovereign mints to your hands with live-indexed pricing.
           </p>
         </div>
@@ -64,7 +64,7 @@ export const FromMineToVault: React.FC = () => {
           <div className="hidden lg:block absolute left-0 right-0 top-9 h-0.5 bg-white/10">
             <motion.div
               style={{ width: lineWidth }}
-              className="h-full bg-gradient-to-r from-[#2DE1C2] via-[#E9EDF2] to-[#2DE1C2]"
+              className="h-full bg-linear-to-r from-electric-teal via-bright-silver to-electric-teal"
             />
           </div>
 
@@ -78,10 +78,10 @@ export const FromMineToVault: React.FC = () => {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.25 }}
                   transition={{ duration: 0.5, delay: idx * 0.1 }}
-                  className="relative rounded-3xl border border-white/10 bg-[#141720] p-6 hover:border-[#2DE1C2]/40 transition silver-border-glow"
+                  className="relative rounded-3xl border border-white/10 bg-[#141720] p-6 hover:border-electric-teal/40 transition silver-border-glow"
                 >
                   <div className="flex items-center justify-between">
-                    <div className="relative z-10 flex size-12 items-center justify-center rounded-2xl border border-[#2DE1C2]/30 bg-[#0B0D12] text-[#2DE1C2]">
+                    <div className="relative z-10 flex size-12 items-center justify-center rounded-2xl border border-electric-teal/30 bg-obsidian text-electric-teal">
                       <Icon className="size-5" />
                     </div>
                     <span className="font-mono text-2xl font-bold text-white/10">
@@ -92,11 +92,11 @@ export const FromMineToVault: React.FC = () => {
                   <h3 className="mt-5 font-display text-lg font-bold text-[#F5F7FA]">
                     {stage.title}
                   </h3>
-                  <p className="mt-2 text-xs sm:text-sm text-[#C0C6CF]/75 leading-relaxed">
+                  <p className="mt-2 text-xs sm:text-sm text-sterling/75 leading-relaxed">
                     {stage.desc}
                   </p>
 
-                  <div className="mt-5 inline-flex rounded-full border border-white/10 bg-[#0B0D12] px-3 py-1 font-mono text-[11px] text-[#2DE1C2]">
+                  <div className="mt-5 inline-flex rounded-full border border-white/10 bg-obsidian px-3 py-1 font-mono text-[11px] text-electric-teal">
                     {stage.metric}
                   </div>
                 </motion.div>

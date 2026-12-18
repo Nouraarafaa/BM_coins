@@ -35,7 +35,7 @@ export const CategoriesSection: React.FC<CategoriesSectionProps> = ({
           <button
             type="button"
             onClick={() => onSelectCategory('all')}
-            className="rounded-full border border-[#2DE1C2]/35 bg-[#2DE1C2]/10 px-3.5 py-1 text-xs font-medium text-[#2DE1C2] hover:bg-[#2DE1C2]/20 transition cursor-pointer"
+            className="rounded-full border border-electric-teal/35 bg-electric-teal/10 px-3.5 py-1 text-xs font-medium text-electric-teal hover:bg-electric-teal/20 transition cursor-pointer"
           >
             Show All
           </button>
@@ -65,20 +65,20 @@ export const CategoriesSection: React.FC<CategoriesSectionProps> = ({
               whileHover={{ y: -4 }}
               className={`group relative flex flex-col items-center overflow-hidden rounded-3xl border p-5 text-center transition cursor-pointer ${
                 isSelected
-                  ? 'border-[#2DE1C2] bg-[#17212B] shadow-[0_0_25px_rgba(45,225,194,0.12)]'
+                  ? 'border-electric-teal bg-[#17212B] shadow-[0_0_25px_rgba(45,225,194,0.12)]'
                   : 'border-white/10 bg-[#141720]/90 hover:border-white/25'
               }`}
             >
               {/* Metallic hover shimmer */}
               <div className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
-                <div className="absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-white/[0.06] to-transparent animate-silver-shimmer" />
+                <div className="absolute inset-y-0 w-1/2 bg-linear-to-r from-transparent via-white/6 to-transparent animate-silver-shimmer" />
               </div>
 
               <ArrowUpRight
                 className={`absolute right-4 top-4 size-4 transition ${
                   isSelected
-                    ? 'text-[#2DE1C2]'
-                    : 'text-[#C0C6CF]/35 group-hover:text-[#2DE1C2] group-hover:translate-x-0.5 group-hover:-translate-y-0.5'
+                    ? 'text-electric-teal'
+                    : 'text-sterling/35 group-hover:text-electric-teal group-hover:translate-x-0.5 group-hover:-translate-y-0.5'
                 }`}
               />
 
@@ -92,7 +92,7 @@ export const CategoriesSection: React.FC<CategoriesSectionProps> = ({
                 {cat.name}
               </h3>
 
-              <span className="relative z-10 mt-1 font-mono text-[11px] text-[#2DE1C2]">
+              <span className="relative z-10 mt-1 font-mono text-[11px] text-electric-teal">
                 {count} {count === 1 ? 'item' : 'items'}
               </span>
             </motion.button>

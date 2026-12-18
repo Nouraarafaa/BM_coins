@@ -35,20 +35,20 @@ export const SpotTickerBar: React.FC = () => {
           <div className="flex items-center gap-2">
             <span className="relative flex size-2">
               {!isLivePaused && !spot.isFrozen && (
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#2DE1C2] opacity-75" />
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-electric-teal opacity-75" />
               )}
               <span
                 className={`relative inline-flex size-2 rounded-full ${
                   spot.isFrozen
                     ? 'bg-amber-400'
                     : isLivePaused
-                    ? 'bg-[#C0C6CF]/50'
-                    : 'bg-[#2DE1C2]'
+                    ? 'bg-sterling/50'
+                    : 'bg-electric-teal'
                 }`}
               />
             </span>
-            <span className="font-display font-semibold uppercase tracking-wider text-[#C0C6CF]">
-              Silver Spot <span className="text-[#C0C6CF]/50">(XAG/USD)</span>
+            <span className="font-display font-semibold uppercase tracking-wider text-sterling">
+              Silver Spot <span className="text-sterling/50">(XAG/USD)</span>
             </span>
           </div>
 
@@ -61,8 +61,8 @@ export const SpotTickerBar: React.FC = () => {
             <span
               className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono font-medium tabular-nums ${
                 isUp
-                  ? 'bg-[#22C55E]/15 text-[#22C55E]'
-                  : 'bg-[#EF4444]/15 text-[#EF4444]'
+                  ? 'bg-spot-up/15 text-spot-up'
+                  : 'bg-spot-down/15 text-spot-down'
               }`}
             >
               {isUp ? (
@@ -76,21 +76,21 @@ export const SpotTickerBar: React.FC = () => {
             </span>
           </div>
 
-          <span className="hidden md:inline-flex items-center gap-1.5 text-[#C0C6CF]/60 font-mono">
-            <Activity className="size-3 text-[#2DE1C2]" />
+          <span className="hidden md:inline-flex items-center gap-1.5 text-sterling/60 font-mono">
+            <Activity className="size-3 text-electric-teal" />
             Updated {secondsAgo}s ago
           </span>
         </div>
 
         {/* Interactive Mock Market Controls + US Notice */}
         <div className="flex items-center gap-2">
-          <div className="hidden sm:flex items-center gap-1 rounded-full border border-white/10 bg-[#1A1D24]/80 px-2 py-0.5 text-[11px] text-[#C0C6CF]/80">
-            <span className="mr-1 text-[#C0C6CF]/55">Mock Feed:</span>
+          <div className="hidden sm:flex items-center gap-1 rounded-full border border-white/10 bg-graphite/80 px-2 py-0.5 text-[11px] text-sterling/80">
+            <span className="mr-1 text-sterling/55">Mock Feed:</span>
             <button
               type="button"
               onClick={() => simulateSpotTick(0.25)}
               title="Simulate +$0.25 silver spike"
-              className="inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[#22C55E] hover:bg-[#22C55E]/15 transition cursor-pointer"
+              className="inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-spot-up hover:bg-spot-up/15 transition cursor-pointer"
             >
               <TrendingUp className="size-3" /> +$0.25
             </button>
@@ -98,7 +98,7 @@ export const SpotTickerBar: React.FC = () => {
               type="button"
               onClick={() => simulateSpotTick(-0.25)}
               title="Simulate -$0.25 silver dip"
-              className="inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[#EF4444] hover:bg-[#EF4444]/15 transition cursor-pointer"
+              className="inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-spot-down hover:bg-spot-down/15 transition cursor-pointer"
             >
               <TrendingDown className="size-3" /> -$0.25
             </button>
@@ -106,7 +106,7 @@ export const SpotTickerBar: React.FC = () => {
               type="button"
               onClick={toggleLivePaused}
               title={isLivePaused ? 'Resume live ticks' : 'Pause live ticks'}
-              className="ml-0.5 inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[#E9EDF2] hover:bg-white/10 transition cursor-pointer"
+              className="ml-0.5 inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-bright-silver hover:bg-white/10 transition cursor-pointer"
             >
               {isLivePaused ? <Play className="size-3" /> : <Pause className="size-3" />}
             </button>
@@ -115,7 +115,7 @@ export const SpotTickerBar: React.FC = () => {
           <a
             href="#spot-hub"
             onClick={handleSpotHubJump}
-            className="hidden lg:inline-flex items-center gap-1 rounded-full border border-[#2DE1C2]/30 bg-[#2DE1C2]/10 px-2.5 py-0.5 text-[11px] font-medium text-[#2DE1C2] hover:bg-[#2DE1C2]/20 transition"
+            className="hidden lg:inline-flex items-center gap-1 rounded-full border border-electric-teal/30 bg-electric-teal/10 px-2.5 py-0.5 text-[11px] font-medium text-electric-teal hover:bg-electric-teal/20 transition"
           >
             Live Chart & Calculator
           </a>

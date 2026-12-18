@@ -78,7 +78,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, index = 0 }) 
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
         style={{ rotateX, rotateY, transformStyle: 'preserve-3d' }}
-        className="group relative flex h-full flex-col justify-between overflow-hidden rounded-3xl border border-white/10 bg-[#141720]/95 p-5 transition-colors hover:border-[#2DE1C2]/45 silver-border-glow"
+        className="group relative flex h-full flex-col justify-between overflow-hidden rounded-3xl border border-white/10 bg-[#141720]/95 p-5 transition-colors hover:border-electric-teal/45 silver-border-glow"
       >
         {/* Cursor-following Metallic Spotlight Sheen */}
         <motion.div
@@ -94,12 +94,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, index = 0 }) 
 
         {/* Minimal Header Row */}
         <div className="relative z-10 flex items-center justify-between gap-2">
-          <span className="font-mono text-[11px] font-medium text-[#C0C6CF]/75">
-            {formatWeightLabel(product.weight, product.weightUnit)} · {product.purity}
+          <span className="font-mono text-[11px] font-medium text-sterling/75">
+            {formatWeightLabel(product.weight, product.weightUnit)} Â· {product.purity}
           </span>
 
           {product.isBestSeller && (
-            <span className="rounded-full bg-[#2DE1C2]/12 px-2.5 py-0.5 text-[10px] font-semibold text-[#2DE1C2]">
+            <span className="rounded-full bg-electric-teal/12 px-2.5 py-0.5 text-[10px] font-semibold text-electric-teal">
               Popular
             </span>
           )}
@@ -108,7 +108,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, index = 0 }) 
         {/* Clean Bullion Visual Stage */}
         <Link
           to={`/product/${product.slug}`}
-          className="relative z-10 my-4 flex h-44 items-center justify-center rounded-2xl bg-gradient-to-b from-[#0B0D12]/90 to-[#1A1D24]/35 p-4 border border-white/5 overflow-hidden"
+          className="relative z-10 my-4 flex h-44 items-center justify-center rounded-2xl bg-linear-to-b from-obsidian/90 to-graphite/35 p-4 border border-white/5 overflow-hidden"
         >
           <div className="size-36 transition-transform duration-500 group-hover:scale-105">
             <BullionArtwork type={product.visualType} />
@@ -118,7 +118,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, index = 0 }) 
         {/* Title + Price + Add */}
         <div className="relative z-10 flex flex-1 flex-col justify-between gap-4">
           <Link to={`/product/${product.slug}`} className="block">
-            <h3 className="font-display text-base font-bold text-[#F5F7FA] leading-snug line-clamp-2 group-hover:text-[#2DE1C2] transition-colors">
+            <h3 className="font-display text-base font-bold text-[#F5F7FA] leading-snug line-clamp-2 group-hover:text-electric-teal transition-colors">
               {product.shortName}
             </h3>
           </Link>
@@ -129,7 +129,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, index = 0 }) 
                 value={unitPrice}
                 className="text-xl font-bold text-[#F5F7FA]"
               />
-              <div className="mt-0.5 font-mono text-[10px] text-[#2DE1C2]/90">
+              <div className="mt-0.5 font-mono text-[10px] text-electric-teal/90">
                 As low as +${lowestOverSpot.toFixed(2)}/oz
               </div>
             </div>
@@ -139,14 +139,14 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, index = 0 }) 
               onClick={handleAdd}
               className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-xs font-bold transition cursor-pointer active:scale-95 ${
                 justAdded
-                  ? 'bg-[#22C55E] text-[#0B0D12]'
-                  : 'silver-gradient-bg text-[#0B0D12] hover:brightness-110'
+                  ? 'bg-spot-up text-obsidian'
+                  : 'silver-gradient-bg text-obsidian hover:brightness-110'
               }`}
               aria-label={`Add ${product.shortName} to cart`}
             >
               {justAdded ? (
                 <>
-                  <Check className="size-3.5 stroke-[2.5]" />
+                  <Check className="size-3.5 stroke-2.5" />
                   <span>Added</span>
                 </>
               ) : (
