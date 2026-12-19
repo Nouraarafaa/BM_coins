@@ -38,6 +38,11 @@ export interface StoreContextValue {
   setActiveCategory: (slug: string) => void;
   searchQuery: string;
   setSearchQuery: (query: string) => void;
+  favorites: string[];
+  favoritesCount: number;
+  isFavorite: (productId: string) => boolean;
+  toggleFavorite: (productId: string) => void;
+  clearFavorites: () => void;
 }
 
 export const StoreContext = createContext<StoreContextValue | undefined>(

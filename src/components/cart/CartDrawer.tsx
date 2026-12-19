@@ -103,28 +103,12 @@ export const CartDrawer: React.FC = () => {
               </button>
             </div>
 
-            <div className="flex items-center justify-between border-b border-[#E6E4DF] bg-graphite px-6 py-2.5 text-xs">
-              <span className="uppercase tracking-[0.16em] text-[10px] font-semibold text-sterling">
-                Indexed to Live Spot
-              </span>
-              <RollingNumber
-                value={spot.priceUsdOz}
-                suffix="/oz"
-                className="font-bold text-obsidian"
-              />
-            </div>
-
             <div className="flex-1 overflow-y-auto px-6 py-5 space-y-3 bg-graphite/55">
               {cart.length === 0 ? (
                 <div className="flex h-full flex-col items-center justify-center text-center py-16">
-                  <div className="flex size-16 items-center justify-center border border-[#E6E4DF] bg-white text-sterling">
-                    <ShoppingBag className="size-6" />
-                  </div>
-                  <p className="mt-4 font-serif-display text-2xl font-semibold text-obsidian">
-                    Your silver bag is empty
-                  </p>
-                  <p className="mt-1 max-w-xs text-xs text-sterling">
-                    Add sovereign coins or bullion bars to view live pricing.
+                  <ShoppingBag className="size-7 text-sterling/50" />
+                  <p className="mt-3 font-serif-display text-xl font-semibold text-obsidian">
+                    Your bag is empty
                   </p>
                 </div>
               ) : (

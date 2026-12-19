@@ -7,7 +7,6 @@ import { HeroSection } from '../hero/HeroSection';
 import { SpotTickerBar } from '../layout/SpotTickerBar';
 import { CategoriesSection } from './CategoriesSection';
 import { FeaturedBullionSection } from './FeaturedBullionSection';
-import { WhyAndReviewsSection } from './WhyAndReviewsSection';
 
 export const HomeView: React.FC = () => {
   const { activeCategory, setActiveCategory, searchQuery, setSearchQuery } =
@@ -42,7 +41,6 @@ export const HomeView: React.FC = () => {
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
       />
-      <WhyAndReviewsSection />
     </>
   );
 };

@@ -61,7 +61,7 @@ export const HeroCoin3D: React.FC = () => {
         <div className="relative aspect-4/3 max-h-[60vh] w-full overflow-hidden bg-graphite">
           <motion.img
             src={heroSilverCoinsImg.src}
-            alt="Fine .9999 silver bullion coins arranged on alabaster stone"
+            alt="American Silver Eagle, Morgan dollar coins, and a 999.0 fine silver bar"
             initial={{ scale: 1.08, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}

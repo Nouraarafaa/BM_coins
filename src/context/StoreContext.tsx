@@ -24,54 +24,65 @@ import { calculateProductUnitPrice, roundUsd } from '../utils/pricing';
 import { StoreContext } from './storeContextDef';
 
 const CART_STORAGE_KEY = 'bmcoins_cart_v1';
+const FAVORITES_STORAGE_KEY = 'bmcoins_favorites_v1';
 const EMPTY_CART: CartItem[] = [];
-const cartListeners = new Set<() => void>();
-let cachedRawCart: string | null = null;
-let cachedParsedCart: CartItem[] = EMPTY_CART;
+const EMPTY_FAVORITES: string[] = [];
 
-function readCartSnapshot(): CartItem[] {
-  if (typeof window === 'undefined') return EMPTY_CART;
-  try {
-    const raw = localStorage.getItem(CART_STORAGE_KEY);
-    if (raw === cachedRawCart) return cachedParsedCart;
-    cachedRawCart = raw;
-    cachedParsedCart = raw ? (JSON.parse(raw) as CartItem[]) : EMPTY_CART;
-    return cachedParsedCart;
-  } catch {
-    return EMPTY_CART;
-  }
-}
+function createStorageStore<T>(key: string, emptyValue: T) {
+  const listeners = new Set<() => void>();
+  let cachedRaw: string | null = null;
+  let cachedParsed: T = emptyValue;
 
-function writeCartStorage(nextCart: CartItem[]): void {
-  try {
-    const raw = JSON.stringify(nextCart);
-    cachedRawCart = raw;
-    cachedParsedCart = nextCart;
-    localStorage.setItem(CART_STORAGE_KEY, raw);
-  } catch {
-    // ignore storage errors
-  }
-  cartListeners.forEach((listener) => listener());
-}
-
-function subscribeCart(listener: () => void): () => void {
-  cartListeners.add(listener);
-  const onStorage = (e: StorageEvent) => {
-    if (e.key === CART_STORAGE_KEY) {
-      cachedRawCart = null;
-      listener();
+  const read = (): T => {
+    if (typeof window === 'undefined') return emptyValue;
+    try {
+      const raw = localStorage.getItem(key);
+      if (raw === cachedRaw) return cachedParsed;
+      cachedRaw = raw;
+      cachedParsed = raw ? (JSON.parse(raw) as T) : emptyValue;
+      return cachedParsed;
+    } catch {
+      return emptyValue;
     }
   };
-  window.addEventListener('storage', onStorage);
-  return () => {
-    cartListeners.delete(listener);
-    window.removeEventListener('storage', onStorage);
+
+  const write = (nextValue: T): void => {
+    try {
+      const raw = JSON.stringify(nextValue);
+      cachedRaw = raw;
+      cachedParsed = nextValue;
+      localStorage.setItem(key, raw);
+    } catch {
+      // ignore storage errors
+    }
+    listeners.forEach((listener) => listener());
   };
+
+  const subscribe = (listener: () => void): (() => void) => {
+    listeners.add(listener);
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === key) {
+        cachedRaw = null;
+        listener();
+      }
+    };
+    window.addEventListener('storage', onStorage);
+    return () => {
+      listeners.delete(listener);
+      window.removeEventListener('storage', onStorage);
+    };
+  };
+
+  const getServerSnapshot = (): T => emptyValue;
+
+  return { read, write, subscribe, getServerSnapshot };
 }
 
-function getServerCartSnapshot(): CartItem[] {
-  return EMPTY_CART;
-}
+const cartStorage = createStorageStore<CartItem[]>(CART_STORAGE_KEY, EMPTY_CART);
+const favoritesStorage = createStorageStore<string[]>(
+  FAVORITES_STORAGE_KEY,
+  EMPTY_FAVORITES
+);
 
 export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
@@ -99,9 +110,15 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const cart = useSyncExternalStore(
-    subscribeCart,
-    readCartSnapshot,
-    getServerCartSnapshot
+    cartStorage.subscribe,
+    cartStorage.read,
+    cartStorage.getServerSnapshot
+  );
+
+  const favorites = useSyncExternalStore(
+    favoritesStorage.subscribe,
+    favoritesStorage.read,
+    favoritesStorage.getServerSnapshot
   );
 
   // Load catalog via API abstraction
@@ -190,7 +207,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
       originRect?: { x: number; y: number }
     ) => {
       const product = products.find((p) => p.id === productId);
-      const current = readCartSnapshot();
+      const current = cartStorage.read();
       const existing = current.find((item) => item.productId === productId);
       const nextCart = existing
         ? current.map((item) =>
@@ -199,7 +216,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
               : item
           )
         : [...current, { productId, quantity, addedAt: Date.now() }];
-      writeCartStorage(nextCart);
+      cartStorage.write(nextCart);
 
       if (originRect) {
         const id = `${productId}-${Date.now()}`;
@@ -225,12 +242,12 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
   );
 
   const updateCartQty = useCallback((productId: string, quantity: number) => {
-    const current = readCartSnapshot();
+    const current = cartStorage.read();
     if (quantity <= 0) {
-      writeCartStorage(current.filter((i) => i.productId !== productId));
+      cartStorage.write(current.filter((i) => i.productId !== productId));
       return;
     }
-    writeCartStorage(
+    cartStorage.write(
       current.map((item) =>
         item.productId === productId ? { ...item, quantity } : item
       )
@@ -238,12 +255,46 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
   }, []);
 
   const removeFromCart = useCallback((productId: string) => {
-    writeCartStorage(readCartSnapshot().filter((item) => item.productId !== productId));
+    cartStorage.write(
+      cartStorage.read().filter((item) => item.productId !== productId)
+    );
   }, []);
 
   const clearCart = useCallback(() => {
-    writeCartStorage([]);
+    cartStorage.write([]);
   }, []);
+
+  const isFavorite = useCallback(
+    (productId: string) => favorites.includes(productId),
+    [favorites]
+  );
+
+  const toggleFavorite = useCallback(
+    (productId: string) => {
+      const current = favoritesStorage.read();
+      const exists = current.includes(productId);
+      const next = exists
+        ? current.filter((id) => id !== productId)
+        : [...current, productId];
+      favoritesStorage.write(next);
+
+      const product = products.find((p) => p.id === productId);
+      if (product) {
+        showToast(
+          exists
+            ? `Removed ${product.shortName} from Favourites`
+            : `Saved ${product.shortName} to Favourites`
+        );
+      }
+    },
+    [products, showToast]
+  );
+
+  const clearFavorites = useCallback(() => {
+    favoritesStorage.write([]);
+  }, []);
+
+  const favoritesCount = favorites.length;
 
   const cartCount = useMemo(
     () => cart.reduce((acc, item) => acc + item.quantity, 0),
@@ -293,6 +344,11 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
         setActiveCategory,
         searchQuery,
         setSearchQuery,
+        favorites,
+        favoritesCount,
+        isFavorite,
+        toggleFavorite,
+        clearFavorites,
       }}
     >
       {children}

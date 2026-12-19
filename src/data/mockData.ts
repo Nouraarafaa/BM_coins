@@ -159,7 +159,7 @@ export const MOCK_CATEGORIES: Category[] = [
 export const MOCK_PRODUCTS: Product[] = [
   {
     id: 'prod-ase-2026',
-    name: '2026 1 oz American Silver Eagle Coin (BU)',
+    name: '1 oz American Silver Eagle',
     shortName: '1 oz American Silver Eagle',
     slug: '2026-1-oz-american-silver-eagle',
     description:
@@ -192,7 +192,7 @@ export const MOCK_PRODUCTS: Product[] = [
   },
   {
     id: 'prod-maple-2026',
-    name: '2026 1 oz Canadian Silver Maple Leaf Coin',
+    name: '1 oz Canadian Silver Maple',
     shortName: '1 oz Canadian Silver Maple',
     slug: '2026-1-oz-canadian-silver-maple',
     description:
@@ -225,7 +225,7 @@ export const MOCK_PRODUCTS: Product[] = [
   },
   {
     id: 'prod-bar-10oz',
-    name: '10 oz BMcoins Poured & Minted Silver Bar (.999)',
+    name: '10 oz Silver Bullion Bar',
     shortName: '10 oz Silver Bullion Bar',
     slug: '10-oz-bmcoins-silver-bar',
     description:
@@ -258,7 +258,7 @@ export const MOCK_PRODUCTS: Product[] = [
   },
   {
     id: 'prod-britannia-2026',
-    name: '2026 1 oz British Silver Britannia Coin',
+    name: '1 oz Silver Britannia',
     shortName: '1 oz Silver Britannia',
     slug: '2026-1-oz-silver-britannia',
     description:
@@ -291,7 +291,7 @@ export const MOCK_PRODUCTS: Product[] = [
   },
   {
     id: 'prod-buffalo-round',
-    name: '1 oz Buffalo .999 Fine Silver Round',
+    name: '1 oz Buffalo Silver Round',
     shortName: '1 oz Buffalo Silver Round',
     slug: '1-oz-buffalo-silver-round',
     description:
@@ -324,7 +324,7 @@ export const MOCK_PRODUCTS: Product[] = [
   },
   {
     id: 'prod-bar-100g',
-    name: '100 g PAMP / Suisse Style Minted Silver Bar',
+    name: '100 g Minted Silver Bar',
     shortName: '100 g Minted Silver Bar',
     slug: '100-g-minted-silver-bar',
     description:
@@ -356,7 +356,7 @@ export const MOCK_PRODUCTS: Product[] = [
   },
   {
     id: 'prod-bar-1kg',
-    name: '1 kg Cast Silver Bullion Bar (.999)',
+    name: '1 kg Cast Silver Bar',
     shortName: '1 kg Cast Silver Bar',
     slug: '1-kg-cast-silver-bar',
     description:
@@ -388,8 +388,8 @@ export const MOCK_PRODUCTS: Product[] = [
   },
   {
     id: 'prod-junk-90',
-    name: '$10 Face Value 90% Constitutional Silver Half Dollars',
-    shortName: '$10 FV 90% Silver Halves',
+    name: '$10 Silver Half Dollars (90%)',
+    shortName: '$10 Silver Half Dollars',
     slug: '10-face-value-90-silver-half-dollars',
     description:
       'Authentic pre-1965 US 90% silver Kennedy, Franklin, and Walking Liberty half dollars containing ~7.15 Troy Ounces of pure silver.',

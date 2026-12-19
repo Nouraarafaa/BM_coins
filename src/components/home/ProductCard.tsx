@@ -3,7 +3,7 @@
 import React, { useRef, useState } from 'react';
 import Link from 'next/link';
 import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
-import { Check, Plus, ShoppingBag } from 'lucide-react';
+import { Check, Heart, Plus, ShoppingBag } from 'lucide-react';
 import { useStore } from '../../context/storeContextDef';
 import type { Product } from '../../types';
 import {
@@ -23,9 +23,10 @@ interface ProductCardProps {
  * Clean gallery frame with subtle 3D tilt, metallic sheen, and crisp hover Add bar.
  */
 export const ProductCard: React.FC<ProductCardProps> = ({ product, index = 0 }) => {
-  const { spot, addToCart } = useStore();
+  const { spot, addToCart, isFavorite, toggleFavorite } = useStore();
   const cardRef = useRef<HTMLDivElement>(null);
   const [justAdded, setJustAdded] = useState<boolean>(false);
+  const favorited = isFavorite(product.id);
 
   const { unitPrice } = calculateProductUnitPrice(
     product,
@@ -108,6 +109,28 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, index = 0 }) 
 
         {/* Clean Gallery Frame + Slide-Up Quick Add */}
         <div className="relative z-10 my-3.5 overflow-hidden bg-graphite">
+          <button
+            type="button"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              toggleFavorite(product.id);
+            }}
+            aria-label={
+              favorited
+                ? `Remove ${product.shortName} from favourites`
+                : `Save ${product.shortName} to favourites`
+            }
+            aria-pressed={favorited}
+            className={`absolute right-2.5 top-2.5 z-20 flex size-8 items-center justify-center border transition cursor-pointer ${
+              favorited
+                ? 'border-burgundy/40 bg-white text-burgundy'
+                : 'border-[#E6E4DF] bg-white/90 text-sterling hover:border-burgundy hover:text-burgundy'
+            }`}
+          >
+            <Heart className={`size-4 ${favorited ? 'fill-burgundy' : ''}`} />
+          </button>
+
           <Link
             href={`/product/${product.slug}`}
             className="flex h-48 items-center justify-center p-5"

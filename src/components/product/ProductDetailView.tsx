@@ -7,7 +7,7 @@ import {
   ArrowLeft,
   Check,
   ChevronRight,
-  MessageCircle,
+  Heart,
   Minus,
   Plus,
   ShieldCheck,
@@ -18,15 +18,12 @@ import { useStore } from '../../context/storeContextDef';
 import {
   calculateProductUnitPrice,
   convertToTroyOz,
-  formatUsd,
   formatWeightLabel,
   getLowestPremiumOverSpot,
 } from '../../utils/pricing';
 import { BullionArtwork } from '../bullion/BullionArtwork';
 import { ProductCard } from '../home/ProductCard';
 import { RollingNumber } from '../ui/RollingNumber';
-
-const WHATSAPP_NUMBER = '15551234567';
 
 interface ProductDetailViewProps {
   slug: string;
@@ -37,7 +34,8 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({ slug }) =>
 };
 
 const ProductDetailInner: React.FC<{ slug: string }> = ({ slug }) => {
-  const { products, categories, spot, addToCart } = useStore();
+  const { products, categories, spot, addToCart, isFavorite, toggleFavorite } =
+    useStore();
 
   const product = useMemo(
     () => products.find((p) => p.slug === slug) ?? null,
@@ -84,6 +82,7 @@ const ProductDetailInner: React.FC<{ slug: string }> = ({ slug }) => {
       c.children?.some((ch) => ch.id === product.categoryId)
   );
 
+  const favorited = isFavorite(product.id);
   const safeQty = Math.max(1, quantity);
   const { unitPrice } = calculateProductUnitPrice(
     product,
@@ -119,12 +118,6 @@ const ProductDetailInner: React.FC<{ slug: string }> = ({ slug }) => {
     setJustAdded(true);
     window.setTimeout(() => setJustAdded(false), 1200);
   };
-
-  const waInquiryHref = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-    `Hello BMcoins! I'm interested in ${safeQty} x ${product.name} @ ${formatUsd(
-      unitPrice
-    )} (Spot $${spot.priceUsdOz.toFixed(2)}/oz).`
-  )}`;
 
   const specs = [
     { label: 'Mint / Refiner', value: product.brand },
@@ -330,6 +323,27 @@ const ProductDetailInner: React.FC<{ slug: string }> = ({ slug }) => {
 
           {/* Unified Quantity + Add to Cart Row */}
           <div className="space-y-3">
+            {/* Quick Quantity Presets */}
+            <div className="grid grid-cols-4 gap-2">
+              {[1, 5, 10, 20].map((presetQty) => {
+                const isSelected = safeQty === presetQty;
+                return (
+                  <button
+                    key={presetQty}
+                    type="button"
+                    onClick={() => setQuantity(presetQty)}
+                    className={`h-10 border font-mono text-xs font-semibold transition cursor-pointer ${
+                      isSelected
+                        ? 'border-burgundy bg-burgundy text-white'
+                        : 'border-[#DCDAD3] bg-white text-obsidian hover:border-burgundy hover:text-burgundy'
+                    }`}
+                  >
+                    {presetQty}×
+                  </button>
+                );
+              })}
+            </div>
+
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
               <div className="inline-flex h-12 items-center justify-between border border-[#DCDAD3] bg-white px-1.5 sm:justify-start">
                 <button
@@ -360,38 +374,48 @@ const ProductDetailInner: React.FC<{ slug: string }> = ({ slug }) => {
                 </button>
               </div>
 
-              <button
-                type="button"
-                onClick={handleAdd}
-                className={`inline-flex h-12 w-full shrink-0 sm:w-auto sm:flex-1 items-center justify-center gap-2 px-6 text-xs font-semibold uppercase tracking-[0.18em] transition cursor-pointer active:scale-98 ${
-                  justAdded
-                    ? 'bg-spot-up text-white'
-                    : 'bg-obsidian text-white hover:bg-burgundy'
-                }`}
-              >
-                {justAdded ? (
-                  <>
-                    <Check className="size-4 stroke-2.5" />
-                    <span>Added {safeQty} to Bag</span>
-                  </>
-                ) : (
-                  <>
-                    <ShoppingBag className="size-4" />
-                    <span>Add to Bag</span>
-                  </>
-                )}
-              </button>
-            </div>
+              <div className="flex w-full sm:w-auto sm:flex-1 items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={handleAdd}
+                  className={`inline-flex h-12 flex-1 items-center justify-center gap-2 px-6 text-xs font-semibold uppercase tracking-[0.18em] transition cursor-pointer active:scale-98 ${
+                    justAdded
+                      ? 'bg-spot-up text-white'
+                      : 'bg-obsidian text-white hover:bg-burgundy'
+                  }`}
+                >
+                  {justAdded ? (
+                    <>
+                      <Check className="size-4 stroke-2.5" />
+                      <span>Added {safeQty} to Bag</span>
+                    </>
+                  ) : (
+                    <>
+                      <ShoppingBag className="size-4" />
+                      <span>Add to Bag</span>
+                    </>
+                  )}
+                </button>
 
-            <a
-              href={waInquiryHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex h-11 w-full items-center justify-center gap-2 border border-[#DCDAD3] bg-white px-6 text-[11px] font-semibold uppercase tracking-[0.18em] text-obsidian hover:border-burgundy transition"
-            >
-              <MessageCircle className="size-4 text-burgundy" />
-              <span>Ask Desk on WhatsApp</span>
-            </a>
+                <button
+                  type="button"
+                  onClick={() => toggleFavorite(product.id)}
+                  aria-label={
+                    favorited
+                      ? `Remove ${product.shortName} from favourites`
+                      : `Save ${product.shortName} to favourites`
+                  }
+                  aria-pressed={favorited}
+                  className={`inline-flex size-12 shrink-0 items-center justify-center border transition cursor-pointer ${
+                    favorited
+                      ? 'border-burgundy bg-burgundy-soft/60 text-burgundy'
+                      : 'border-[#DCDAD3] bg-white text-sterling hover:border-burgundy hover:text-burgundy'
+                  }`}
+                >
+                  <Heart className={`size-4.5 ${favorited ? 'fill-burgundy' : ''}`} />
+                </button>
+              </div>
+            </div>
           </div>
 
           {/* Clean Hairline Specifications */}

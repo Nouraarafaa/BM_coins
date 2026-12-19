@@ -4,20 +4,18 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronDown, Menu, Search, ShoppingBag, X } from 'lucide-react';
+import { ChevronDown, Heart, Menu, ShoppingBag, X } from 'lucide-react';
 import { useStore } from '../../context/storeContextDef';
 import { BrandLogo } from '../brand/BrandLogo';
 
 interface NavbarProps {
   onSelectCategory?: (slug: string) => void;
-  onOpenSearch?: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
   onSelectCategory,
-  onOpenSearch,
 }) => {
-  const { categories, cartCount, setIsCartOpen } = useStore();
+  const { categories, cartCount, favoritesCount, setIsCartOpen } = useStore();
   const [hoveredCat, setHoveredCat] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const router = useRouter();
@@ -114,30 +112,37 @@ export const Navbar: React.FC<NavbarProps> = ({
         </nav>
 
         {/* Right: Minimal Boutique Icons */}
-        <div className="flex items-center gap-1.5 sm:gap-3">
-          <button
-            type="button"
-            onClick={onOpenSearch}
-            className="inline-flex size-9 items-center justify-center text-obsidian hover:opacity-65 transition cursor-pointer"
-            aria-label="Search silver bullion"
+        <div className="flex items-center gap-2 sm:gap-3">
+          <Link
+            href="/favourites"
+            className="relative inline-flex size-9 items-center justify-center text-obsidian hover:opacity-65 transition"
+            aria-label="View favourites"
           >
-            <Search className="size-4.5 stroke-[1.75]" />
-          </button>
+            <Heart
+              className={`size-4.5 stroke-[1.75] ${
+                favoritesCount > 0 ? 'fill-burgundy text-burgundy' : 'text-obsidian'
+              }`}
+            />
+            {favoritesCount > 0 && (
+              <span className="absolute -right-0.5 -top-0.5 inline-flex size-4 items-center justify-center rounded-full bg-obsidian text-[9px] font-bold text-white font-mono">
+                {favoritesCount}
+              </span>
+            )}
+          </Link>
 
           <button
             id="navbar-cart-target"
             type="button"
             onClick={() => setIsCartOpen(true)}
-            className="relative inline-flex items-center gap-1.5 sm:gap-2 border border-[#E6E4DF] bg-graphite px-2.5 py-1.5 sm:px-3.5 sm:py-2 text-xs font-semibold uppercase tracking-[0.14em] text-obsidian hover:border-burgundy transition cursor-pointer"
+            className="relative inline-flex size-9 items-center justify-center text-obsidian hover:opacity-65 transition cursor-pointer"
             aria-label="Open shopping cart"
           >
-            <ShoppingBag className="size-4 stroke-[1.75] text-burgundy" />
-            <span className="hidden sm:inline">Bag</span>
+            <ShoppingBag className="size-4.5 stroke-[1.75] text-obsidian" />
             <motion.span
               key={cartCount}
               initial={{ scale: 0.7 }}
               animate={{ scale: 1 }}
-              className="inline-flex size-5 items-center justify-center rounded-full bg-burgundy text-[10px] font-bold text-white font-mono"
+              className="absolute -right-0.5 -top-0.5 inline-flex size-4 items-center justify-center rounded-full bg-burgundy text-[9px] font-bold text-white font-mono"
             >
               {cartCount}
             </motion.span>
@@ -189,6 +194,14 @@ export const Navbar: React.FC<NavbarProps> = ({
                   )}
                 </div>
               ))}
+              <Link
+                href="/favourites"
+                onClick={() => setMobileOpen(false)}
+                className="flex items-center justify-between pt-1 text-xs font-semibold uppercase tracking-[0.18em] text-burgundy"
+              >
+                <span>Favourites</span>
+                <span className="font-mono text-[11px]">{favoritesCount}</span>
+              </Link>
             </div>
           </motion.div>
         )}

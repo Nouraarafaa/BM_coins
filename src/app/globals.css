@@ -4,7 +4,7 @@
   --color-obsidian: #111111;
   --color-graphite: #F7F6F3;
   --color-graphite-elevated: #ECEAE4;
-  --color-sterling: #6B6B6B;
+  --color-sterling: #525252;
   --color-bright-silver: #111111;
   --color-electric-teal: #C85A6E;
   --color-burgundy: #7A1E2E;
@@ -13,7 +13,7 @@
   --color-spot-up: #15803D;
   --color-spot-down: #B91C1C;
 
-  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-display: "Lora", Georgia, serif;
   --font-sans: "Inter", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
@@ -24,6 +24,8 @@
     background-color: #FFFFFF;
     color: #111111;
     font-family: var(--font-sans);
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
   }
 
   body {
