@@ -1,35 +1,36 @@
 import type { Metadata } from 'next';
 import { ProductDetailView } from '../../../components/product/ProductDetailView';
-import { MOCK_PRODUCTS } from '../../../data/mockData';
+import { bullionApi } from '../../../services/bullionApi';
+
+export const dynamic = 'force-dynamic';
 
 interface ProductRouteProps {
   params: Promise<{ slug: string }>;
-}
-
-export async function generateStaticParams() {
-  return MOCK_PRODUCTS.filter((p) => p.isActive).map((p) => ({
-    slug: p.slug,
-  }));
 }
 
 export async function generateMetadata({
   params,
 }: ProductRouteProps): Promise<Metadata> {
   const { slug } = await params;
-  const product = MOCK_PRODUCTS.find((p) => p.isActive && p.slug === slug);
-  if (!product) {
+  try {
+    const product = await bullionApi.getProductBySlug(slug);
+    if (!product) {
+      return {
+        title: 'Product Not Found — BMcoins',
+      };
+    }
     return {
-      title: 'Product Not Found — BMcoins',
+      title: `${product.name} — BMcoins`,
+      description: product.description,
+    };
+  } catch {
+    return {
+      title: 'Silver Bullion — BMcoins',
     };
   }
-  return {
-    title: `${product.name} — BMcoins`,
-    description: product.description,
-  };
 }
 
 export default async function ProductRoute({ params }: ProductRouteProps) {
   const { slug } = await params;
   return <ProductDetailView slug={slug} />;
 }
-

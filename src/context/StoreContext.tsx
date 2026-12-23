@@ -4,14 +4,10 @@ import React, {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   useSyncExternalStore,
 } from 'react';
-import {
-  INITIAL_SPOT_STATE,
-  MOCK_CATEGORIES,
-  MOCK_PRODUCTS,
-} from '../data/mockData';
 import { bullionApi } from '../services/bullionApi';
 import type {
   CartItem,
@@ -19,14 +15,42 @@ import type {
   FlyingItemPayload,
   Product,
   SpotPriceState,
+  StoreConfig,
 } from '../types';
-import { calculateProductUnitPrice, roundUsd } from '../utils/pricing';
+import { getProductUnitPriceForQty, roundUsd } from '../utils/pricing';
 import { StoreContext } from './storeContextDef';
 
 const CART_STORAGE_KEY = 'bmcoins_cart_v1';
 const FAVORITES_STORAGE_KEY = 'bmcoins_favorites_v1';
+const LIVE_POLL_INTERVAL_MS = 15_000;
 const EMPTY_CART: CartItem[] = [];
 const EMPTY_FAVORITES: string[] = [];
+
+const EMPTY_SPOT_STATE: SpotPriceState = {
+  metal: 'XAG',
+  priceUsdOz: 0,
+  priceUsdGram: 0,
+  priceUsdKg: 0,
+  previousClose: 0,
+  open24h: 0,
+  high24h: 0,
+  low24h: 0,
+  changeUsd: 0,
+  changePercent: 0,
+  provider: 'Connecting…',
+  isFrozen: false,
+  updatedAt: 0,
+};
+
+const DEFAULT_STORE_CONFIG: StoreConfig = {
+  brandName: 'BMcoins',
+  whatsappNumber: '',
+  supportPhone: '',
+  supportEmail: 'desk@bmcoins.com',
+  priceLockMinutes: 10,
+  checkoutDisclaimer:
+    'Final price, insured shipping options, and applicable sales tax will be confirmed by our US sales desk.',
+};
 
 function createStorageStore<T>(key: string, emptyValue: T) {
   const listeners = new Set<() => void>();
@@ -87,27 +111,26 @@ const favoritesStorage = createStorageStore<string[]>(
 export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
-  const [spot, setSpot] = useState<SpotPriceState>(INITIAL_SPOT_STATE);
-  const [previousSpotPrice, setPreviousSpotPrice] = useState<number>(
-    INITIAL_SPOT_STATE.priceUsdOz
-  );
-  const [spotTrend, setSpotTrend] = useState<'up' | 'down' | 'flat'>('up');
+  const [storeConfig, setStoreConfig] =
+    useState<StoreConfig>(DEFAULT_STORE_CONFIG);
+  const [spot, setSpot] = useState<SpotPriceState>(EMPTY_SPOT_STATE);
+  const [previousSpotPrice, setPreviousSpotPrice] = useState<number>(0);
+  const [spotTrend, setSpotTrend] = useState<'up' | 'down' | 'flat'>('flat');
   const [secondsAgo, setSecondsAgo] = useState<number>(0);
   const [isLivePaused, setIsLivePaused] = useState<boolean>(false);
 
-  const [categories, setCategories] = useState<Category[]>(() =>
-    MOCK_CATEGORIES.filter((c) => c.isActive).sort(
-      (a, b) => a.sortOrder - b.sortOrder
-    )
-  );
-  const [products, setProducts] = useState<Product[]>(() =>
-    MOCK_PRODUCTS.filter((p) => p.isActive)
-  );
+  const [isLoadingCatalog, setIsLoadingCatalog] = useState<boolean>(true);
+  const [catalogError, setCatalogError] = useState<string | null>(null);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [products, setProducts] = useState<Product[]>([]);
   const [activeCategory, setActiveCategory] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [isCartOpen, setIsCartOpen] = useState<boolean>(false);
   const [flyingItems, setFlyingItems] = useState<FlyingItemPayload[]>([]);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  const lastSpotPriceRef = useRef<number>(0);
+  const catalogLoadedRef = useRef<boolean>(false);
 
   const cart = useSyncExternalStore(
     cartStorage.subscribe,
@@ -121,73 +144,129 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
     favoritesStorage.getServerSnapshot
   );
 
-  // Load catalog via API abstraction
-  useEffect(() => {
-    let active = true;
-    Promise.all([bullionApi.getCategories(), bullionApi.getProducts()]).then(
-      ([cats, prods]) => {
-        if (!active) return;
-        setCategories(cats);
-        setProducts(prods);
-      }
-    );
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  const simulateSpotTick = useCallback((deltaOverride?: number) => {
-    setSpot((prev) => {
-      if (prev.isFrozen && deltaOverride === undefined) return prev;
-      // Small realistic intraday move (-$0.14 to +$0.16)
-      const randomDelta =
-        deltaOverride !== undefined
-          ? deltaOverride
-          : Math.round((Math.random() * 0.28 - 0.13) * 100) / 100;
-      const delta = randomDelta === 0 ? 0.03 : randomDelta;
-      const nextPrice = Math.max(15, roundUsd(prev.priceUsdOz + delta));
-      const changeUsd = roundUsd(nextPrice - prev.previousClose);
-      const changePercent = roundUsd((changeUsd / prev.previousClose) * 100);
-
-      setPreviousSpotPrice(prev.priceUsdOz);
+  const applySpotUpdate = useCallback((nextSpot: SpotPriceState) => {
+    const prevPrice = lastSpotPriceRef.current;
+    if (prevPrice > 0) {
+      setPreviousSpotPrice(prevPrice);
       setSpotTrend(
-        nextPrice > prev.priceUsdOz
+        nextSpot.priceUsdOz > prevPrice
           ? 'up'
-          : nextPrice < prev.priceUsdOz
+          : nextSpot.priceUsdOz < prevPrice
           ? 'down'
           : 'flat'
       );
-      setSecondsAgo(0);
-
-      return {
-        ...prev,
-        priceUsdOz: nextPrice,
-        high24h: Math.max(prev.high24h, nextPrice),
-        low24h: Math.min(prev.low24h, nextPrice),
-        changeUsd,
-        changePercent,
-        updatedAt: Date.now(),
-      };
-    });
+    } else {
+      setPreviousSpotPrice(nextSpot.priceUsdOz);
+      setSpotTrend(nextSpot.changeUsd >= 0 ? 'up' : 'down');
+    }
+    lastSpotPriceRef.current = nextSpot.priceUsdOz;
+    setSpot(nextSpot);
+    setSecondsAgo(0);
   }, []);
 
-  // Live mock feed tick every 7s + 1s "Updated Xs ago" counter
+  // Hydrate storefront config, live spot, categories, and products from Django API
+  useEffect(() => {
+    let active = true;
+    Promise.all([
+      bullionApi.getStoreConfig().catch(() => null),
+      bullionApi.getLivePrices().catch(() => null),
+      bullionApi.getCategories(),
+      bullionApi.getProducts(),
+    ])
+      .then(([cfg, live, cats, prods]) => {
+        if (!active) return;
+        if (cfg) setStoreConfig(cfg);
+        setCategories(cats);
+        setProducts(prods);
+        catalogLoadedRef.current = cats.length > 0 || prods.length > 0;
+        if (live?.spot) {
+          applySpotUpdate(live.spot);
+        }
+        setCatalogError(null);
+      })
+      .catch(() => {
+        if (!active) return;
+        setCatalogError(
+          'Unable to reach the live bullion feed right now. Retrying automatically…'
+        );
+      })
+      .finally(() => {
+        if (active) setIsLoadingCatalog(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [applySpotUpdate]);
+
+  const refreshLivePrices = useCallback(async () => {
+    try {
+      if (!catalogLoadedRef.current) {
+        const [cfg, live, cats, prods] = await Promise.all([
+          bullionApi.getStoreConfig().catch(() => null),
+          bullionApi.getLivePrices().catch(() => null),
+          bullionApi.getCategories(),
+          bullionApi.getProducts(),
+        ]);
+        if (cfg) setStoreConfig(cfg);
+        setCategories(cats);
+        setProducts(prods);
+        catalogLoadedRef.current = cats.length > 0 || prods.length > 0;
+        if (live?.spot) applySpotUpdate(live.spot);
+        setCatalogError(null);
+        return;
+      }
+
+      const live = await bullionApi.getLivePrices();
+      if (live?.spot) {
+        applySpotUpdate(live.spot);
+      }
+      if (live?.products) {
+        setProducts((prev) =>
+          prev.map((prod) => {
+            const update = live.products[prod.id];
+            if (!update) return prod;
+            return {
+              ...prod,
+              unitPrice: update.unitPrice,
+              status: update.status,
+              isOrderable: update.isOrderable,
+              tiers: update.tiers,
+            };
+          })
+        );
+      }
+      setCatalogError(null);
+    } catch {
+      // Keep last known prices silently on transient network glitches
+    }
+  }, [applySpotUpdate]);
+
+  // Real 15s live price polling (pauses when tab is hidden or user pauses live updates)
   useEffect(() => {
     const secTimer = window.setInterval(() => {
       setSecondsAgo((s) => s + 1);
     }, 1000);
 
-    const tickTimer = window.setInterval(() => {
-      if (!isLivePaused) {
-        simulateSpotTick();
+    const pollTimer = window.setInterval(() => {
+      if (!isLivePaused && document.visibilityState === 'visible') {
+        void refreshLivePrices();
       }
-    }, 7000);
+    }, LIVE_POLL_INTERVAL_MS);
+
+    const onVisibilityChange = () => {
+      if (!isLivePaused && document.visibilityState === 'visible') {
+        void refreshLivePrices();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
 
     return () => {
       window.clearInterval(secTimer);
-      window.clearInterval(tickTimer);
+      window.clearInterval(pollTimer);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
     };
-  }, [isLivePaused, simulateSpotTick]);
+  }, [isLivePaused, refreshLivePrices]);
 
   const toggleLivePaused = useCallback(() => {
     setIsLivePaused((p) => !p);
@@ -207,6 +286,11 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
       originRect?: { x: number; y: number }
     ) => {
       const product = products.find((p) => p.id === productId);
+      if (product && !product.isOrderable) {
+        showToast(`${product.shortName} is currently unavailable to order.`);
+        return;
+      }
+
       const current = cartStorage.read();
       const existing = current.find((item) => item.productId === productId);
       const nextCart = existing
@@ -306,27 +390,25 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
       cart.reduce((sum, item) => {
         const product = products.find((p) => p.id === item.productId);
         if (!product) return sum;
-        const { unitPrice } = calculateProductUnitPrice(
-          product,
-          spot.priceUsdOz,
-          item.quantity,
-          spot.globalMarkupPercent
-        );
+        const { unitPrice } = getProductUnitPriceForQty(product, item.quantity);
         return sum + unitPrice * item.quantity;
       }, 0)
     );
-  }, [cart, products, spot.priceUsdOz, spot.globalMarkupPercent]);
+  }, [cart, products]);
 
   return (
     <StoreContext.Provider
       value={{
+        storeConfig,
         spot,
         previousSpotPrice,
         spotTrend,
         secondsAgo,
         isLivePaused,
         toggleLivePaused,
-        simulateSpotTick,
+        refreshLivePrices,
+        isLoadingCatalog,
+        catalogError,
         categories,
         products,
         cart,
@@ -340,6 +422,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
         clearCart,
         flyingItems,
         toastMessage,
+        showToast,
         activeCategory,
         setActiveCategory,
         searchQuery,

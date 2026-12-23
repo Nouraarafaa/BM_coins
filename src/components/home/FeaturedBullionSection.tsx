@@ -3,7 +3,7 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowUpDown, Search, X } from 'lucide-react';
 import { useStore } from '../../context/storeContextDef';
-import { calculateProductUnitPrice, getLowestPremiumOverSpot } from '../../utils/pricing';
+import { getProductUnitPriceForQty } from '../../utils/pricing';
 import { ProductCard } from './ProductCard';
 
 interface FeaturedBullionSectionProps {
@@ -13,7 +13,7 @@ interface FeaturedBullionSectionProps {
   onSearchChange: (q: string) => void;
 }
 
-type SortOption = 'featured' | 'lowest_premium' | 'price_asc' | 'price_desc';
+type SortOption = 'featured' | 'price_asc' | 'price_desc' | 'newest';
 
 export const FeaturedBullionSection: React.FC<FeaturedBullionSectionProps> = ({
   activeCategory,
@@ -21,7 +21,7 @@ export const FeaturedBullionSection: React.FC<FeaturedBullionSectionProps> = ({
   searchQuery,
   onSearchChange,
 }) => {
-  const { products, categories, spot } = useStore();
+  const { products, categories } = useStore();
   const [sortBy, setSortBy] = useState<SortOption>('featured');
 
   const filteredProducts = useMemo(() => {
@@ -48,20 +48,17 @@ export const FeaturedBullionSection: React.FC<FeaturedBullionSectionProps> = ({
     });
 
     return [...list].sort((a, b) => {
-      if (sortBy === 'lowest_premium') {
-        return (
-          getLowestPremiumOverSpot(a, spot.priceUsdOz) -
-          getLowestPremiumOverSpot(b, spot.priceUsdOz)
-        );
-      }
       if (sortBy === 'price_asc' || sortBy === 'price_desc') {
-        const pa = calculateProductUnitPrice(a, spot.priceUsdOz, 1).unitPrice;
-        const pb = calculateProductUnitPrice(b, spot.priceUsdOz, 1).unitPrice;
+        const pa = getProductUnitPriceForQty(a, 1).unitPrice;
+        const pb = getProductUnitPriceForQty(b, 1).unitPrice;
         return sortBy === 'price_asc' ? pa - pb : pb - pa;
+      }
+      if (sortBy === 'newest') {
+        return String(b.year).localeCompare(String(a.year));
       }
       return Number(b.isBestSeller) - Number(a.isBestSeller);
     });
-  }, [products, categories, activeCategory, searchQuery, sortBy, spot.priceUsdOz]);
+  }, [products, categories, activeCategory, searchQuery, sortBy]);
 
   const filterPills = useMemo(() => {
     const all = [{ slug: 'all', label: 'All Silver' }];
@@ -118,9 +115,9 @@ export const FeaturedBullionSection: React.FC<FeaturedBullionSectionProps> = ({
                 aria-label="Sort products"
               >
                 <option value="featured">Best Sellers</option>
-                <option value="lowest_premium">Lowest Premium / oz</option>
                 <option value="price_asc">Price: Low to High</option>
                 <option value="price_desc">Price: High to Low</option>
+                <option value="newest">Newest</option>
               </select>
             </div>
           </div>

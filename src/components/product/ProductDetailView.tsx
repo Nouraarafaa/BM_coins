@@ -8,6 +8,7 @@ import {
   Check,
   ChevronRight,
   Heart,
+  MessageCircle,
   Minus,
   Plus,
   ShieldCheck,
@@ -16,11 +17,12 @@ import {
 } from 'lucide-react';
 import { useStore } from '../../context/storeContextDef';
 import {
-  calculateProductUnitPrice,
   convertToTroyOz,
+  formatUsd,
   formatWeightLabel,
-  getLowestPremiumOverSpot,
+  getProductUnitPriceForQty,
 } from '../../utils/pricing';
+import { PRODUCT_STATUS_META } from '../../utils/productStatus';
 import { BullionArtwork } from '../bullion/BullionArtwork';
 import { ProductCard } from '../home/ProductCard';
 import { RollingNumber } from '../ui/RollingNumber';
@@ -34,7 +36,7 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({ slug }) =>
 };
 
 const ProductDetailInner: React.FC<{ slug: string }> = ({ slug }) => {
-  const { products, categories, spot, addToCart, isFavorite, toggleFavorite } =
+  const { storeConfig, products, categories, addToCart, isFavorite, toggleFavorite } =
     useStore();
 
   const product = useMemo(
@@ -44,7 +46,8 @@ const ProductDetailInner: React.FC<{ slug: string }> = ({ slug }) => {
 
   const [quantity, setQuantity] = useState<number>(1);
   const [justAdded, setJustAdded] = useState<boolean>(false);
-  const [activeView, setActiveView] = useState<'obverse' | 'assay'>('obverse');
+  const [activeImageIdx, setActiveImageIdx] = useState<number>(0);
+  const [activeFallbackView, setActiveFallbackView] = useState<'obverse' | 'assay'>('obverse');
   const [zoomActive, setZoomActive] = useState<boolean>(false);
   const [zoomPos, setZoomPos] = useState<{ x: number; y: number }>({
     x: 50,
@@ -82,16 +85,25 @@ const ProductDetailInner: React.FC<{ slug: string }> = ({ slug }) => {
       c.children?.some((ch) => ch.id === product.categoryId)
   );
 
+  const statusMeta = PRODUCT_STATUS_META[product.status] ?? PRODUCT_STATUS_META.in_stock;
+  const orderable = product.isOrderable && statusMeta.isOrderable;
   const favorited = isFavorite(product.id);
   const safeQty = Math.max(1, quantity);
-  const { unitPrice } = calculateProductUnitPrice(
-    product,
-    spot.priceUsdOz,
-    safeQty,
-    spot.globalMarkupPercent
-  );
+  const { unitPrice, activeTier } = getProductUnitPriceForQty(product, safeQty);
   const lineTotal = unitPrice * safeQty;
-  const lowestOverSpot = getLowestPremiumOverSpot(product, spot.priceUsdOz);
+
+  const uploadedImages = product.images && product.images.length > 0 ? product.images : [];
+  const hasUploadedImages = uploadedImages.length > 0;
+  const activeImage = hasUploadedImages
+    ? uploadedImages[Math.min(activeImageIdx, uploadedImages.length - 1)]
+    : null;
+
+  const waDigits = (storeConfig.whatsappNumber || '').replace(/\D/g, '');
+  const comingSoonInquiryUrl = waDigits
+    ? `https://wa.me/${waDigits}?text=${encodeURIComponent(
+        `Hello ${storeConfig.brandName}! I'm interested in the upcoming ${product.name}. Could you share expected release timing?`
+      )}`
+    : '';
 
   const relatedProducts = products
     .filter((p) => p.id !== product.id && p.categorySlug === product.categorySlug)
@@ -110,6 +122,7 @@ const ProductDetailInner: React.FC<{ slug: string }> = ({ slug }) => {
   };
 
   const handleAdd = (e: React.MouseEvent<HTMLButtonElement>) => {
+    if (!orderable) return;
     const rect = e.currentTarget.getBoundingClientRect();
     addToCart(product.id, safeQty, {
       x: rect.left + rect.width / 2,
@@ -135,8 +148,13 @@ const ProductDetailInner: React.FC<{ slug: string }> = ({ slug }) => {
       label: 'Pricing Mode',
       value: product.pricingMode === 'live' ? 'Spot-Indexed Live' : 'Fixed Manual',
     },
-    { label: 'Availability', value: `${product.stock.toLocaleString()} units ready` },
-    { label: 'Lowest Spread', value: `+$${lowestOverSpot.toFixed(2)}/oz` },
+    {
+      label: 'Availability',
+      value:
+        product.status === 'in_stock'
+          ? `In Stock (${product.stock.toLocaleString()} ready)`
+          : statusMeta.label,
+    },
   ];
 
   return (
@@ -175,9 +193,11 @@ const ProductDetailInner: React.FC<{ slug: string }> = ({ slug }) => {
             className="relative flex aspect-square items-center justify-center overflow-hidden border border-[#E6E4DF] bg-graphite p-5 sm:p-8 cursor-zoom-in"
           >
             <div className="absolute left-3 top-3 sm:left-5 sm:top-5 z-20 flex flex-wrap gap-1.5 sm:gap-2">
-              <span className="inline-flex items-center gap-1.5 bg-white px-2.5 sm:px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-obsidian border border-[#E6E4DF]">
-                <span className="size-1.5 rounded-full bg-spot-up" />
-                In Stock
+              <span
+                className={`inline-flex items-center gap-1.5 border px-2.5 sm:px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] ${statusMeta.badgeClass}`}
+              >
+                <span className={`size-1.5 rounded-full ${statusMeta.dotClass}`} />
+                {statusMeta.label}
               </span>
               <span className="border border-[#E6E4DF] bg-white px-2.5 sm:px-3 py-1 font-mono text-[10px] text-sterling">
                 {product.purity} AG
@@ -189,7 +209,17 @@ const ProductDetailInner: React.FC<{ slug: string }> = ({ slug }) => {
               <span>{zoomActive ? '2.1× Macro' : 'Hover to zoom'}</span>
             </div>
 
-            {activeView === 'obverse' ? (
+            {activeImage ? (
+              <img
+                src={activeImage.url}
+                alt={activeImage.altText || product.name}
+                style={{
+                  transformOrigin: `${zoomPos.x}% ${zoomPos.y}%`,
+                  transform: zoomActive ? 'scale(2.1)' : 'scale(1)',
+                }}
+                className="h-full w-full object-contain transition-transform duration-200 ease-out"
+              />
+            ) : activeFallbackView === 'obverse' ? (
               <div
                 style={{
                   transformOrigin: `${zoomPos.x}% ${zoomPos.y}%`,
@@ -225,51 +255,75 @@ const ProductDetailInner: React.FC<{ slug: string }> = ({ slug }) => {
           </div>
 
           {/* Thumbnail Switcher */}
-          <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
-            <button
-              type="button"
-              onClick={() => setActiveView('obverse')}
-              className={`flex items-center gap-2.5 sm:gap-3 border p-2.5 sm:p-3 text-left transition cursor-pointer ${
-                activeView === 'obverse'
-                  ? 'border-burgundy bg-burgundy-soft/60'
-                  : 'border-[#E6E4DF] bg-white hover:border-burgundy/50'
-              }`}
-            >
-              <div className="size-9 sm:size-11 shrink-0 bg-white p-1 border border-[#E6E4DF]">
-                <BullionArtwork type={product.visualType} />
-              </div>
-              <div className="min-w-0">
-                <div className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.12em] sm:tracking-[0.14em] text-obsidian truncate">
-                  Primary Face
+          {hasUploadedImages ? (
+            <div className="grid grid-cols-4 gap-2.5 sm:gap-3">
+              {uploadedImages.map((img, idx) => (
+                <button
+                  key={img.id}
+                  type="button"
+                  onClick={() => setActiveImageIdx(idx)}
+                  className={`flex aspect-square items-center justify-center border bg-white p-1.5 transition cursor-pointer ${
+                    activeImageIdx === idx
+                      ? 'border-burgundy bg-burgundy-soft/40'
+                      : 'border-[#E6E4DF] hover:border-burgundy/50'
+                  }`}
+                  aria-label={img.altText || `View ${img.viewType}`}
+                >
+                  <img
+                    src={img.url}
+                    alt={img.altText || img.viewType}
+                    className="h-full w-full object-contain"
+                  />
+                </button>
+              ))}
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+              <button
+                type="button"
+                onClick={() => setActiveFallbackView('obverse')}
+                className={`flex items-center gap-2.5 sm:gap-3 border p-2.5 sm:p-3 text-left transition cursor-pointer ${
+                  activeFallbackView === 'obverse'
+                    ? 'border-burgundy bg-burgundy-soft/60'
+                    : 'border-[#E6E4DF] bg-white hover:border-burgundy/50'
+                }`}
+              >
+                <div className="size-9 sm:size-11 shrink-0 bg-white p-1 border border-[#E6E4DF]">
+                  <BullionArtwork type={product.visualType} />
                 </div>
-                <div className="text-[10px] sm:text-[11px] text-sterling truncate">
-                  Mint artwork &amp; finish
+                <div className="min-w-0">
+                  <div className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.12em] sm:tracking-[0.14em] text-obsidian truncate">
+                    Primary Face
+                  </div>
+                  <div className="text-[10px] sm:text-[11px] text-sterling truncate">
+                    Mint artwork &amp; finish
+                  </div>
                 </div>
-              </div>
-            </button>
+              </button>
 
-            <button
-              type="button"
-              onClick={() => setActiveView('assay')}
-              className={`flex items-center gap-2.5 sm:gap-3 border p-2.5 sm:p-3 text-left transition cursor-pointer ${
-                activeView === 'assay'
-                  ? 'border-burgundy bg-burgundy-soft/60'
-                  : 'border-[#E6E4DF] bg-white hover:border-burgundy/50'
-              }`}
-            >
-              <div className="flex size-9 sm:size-11 shrink-0 items-center justify-center bg-graphite text-obsidian border border-[#E6E4DF]">
-                <ShieldCheck className="size-4 sm:size-5" />
-              </div>
-              <div className="min-w-0">
-                <div className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.12em] sm:tracking-[0.14em] text-obsidian truncate">
-                  Assay Hallmark
+              <button
+                type="button"
+                onClick={() => setActiveFallbackView('assay')}
+                className={`flex items-center gap-2.5 sm:gap-3 border p-2.5 sm:p-3 text-left transition cursor-pointer ${
+                  activeFallbackView === 'assay'
+                    ? 'border-burgundy bg-burgundy-soft/60'
+                    : 'border-[#E6E4DF] bg-white hover:border-burgundy/50'
+                }`}
+              >
+                <div className="flex size-9 sm:size-11 shrink-0 items-center justify-center bg-graphite text-obsidian border border-[#E6E4DF]">
+                  <ShieldCheck className="size-4 sm:size-5" />
                 </div>
-                <div className="text-[10px] sm:text-[11px] text-sterling truncate">
-                  Purity &amp; weight stamp
+                <div className="min-w-0">
+                  <div className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.12em] sm:tracking-[0.14em] text-obsidian truncate">
+                    Assay Hallmark
+                  </div>
+                  <div className="text-[10px] sm:text-[11px] text-sterling truncate">
+                    Purity &amp; weight stamp
+                  </div>
                 </div>
-              </div>
-            </button>
-          </div>
+              </button>
+            </div>
+          )}
         </motion.div>
 
         {/* Right: Pricing & Actions */}
@@ -295,12 +349,12 @@ const ProductDetailInner: React.FC<{ slug: string }> = ({ slug }) => {
             </p>
           </div>
 
-          {/* Clean Live Price Readout */}
+          {/* Clean Live Total Price Readout */}
           <div className="flex flex-wrap items-baseline justify-between gap-4 border-y border-[#E6E4DF] py-5">
             <div>
               <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-sterling">
                 <span className="size-1.5 rounded-full bg-burgundy animate-pulse" />
-                <span>Live Price</span>
+                <span>Live Total Price</span>
               </div>
               <RollingNumber
                 value={unitPrice}
@@ -321,6 +375,42 @@ const ProductDetailInner: React.FC<{ slug: string }> = ({ slug }) => {
             )}
           </div>
 
+          {/* Total-Only Volume Pricing Tiers */}
+          {product.tiers.length > 0 && (
+            <div>
+              <h2 className="text-[10px] font-semibold uppercase tracking-[0.22em] text-sterling mb-2">
+                Volume Pricing (Per Unit)
+              </h2>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {product.tiers.map((tier) => {
+                  const isActive = activeTier?.minQty === tier.minQty;
+                  const label = tier.maxQty
+                    ? `${tier.minQty}–${tier.maxQty}`
+                    : `${tier.minQty}+`;
+                  return (
+                    <button
+                      key={tier.minQty}
+                      type="button"
+                      onClick={() => setQuantity(tier.minQty)}
+                      className={`border p-2.5 text-left transition cursor-pointer ${
+                        isActive
+                          ? 'border-burgundy bg-burgundy-soft/55'
+                          : 'border-[#E6E4DF] bg-white hover:border-burgundy/50'
+                      }`}
+                    >
+                      <div className="font-mono text-[10px] uppercase text-sterling">
+                        {label} pcs
+                      </div>
+                      <div className="mt-0.5 font-mono text-sm font-bold text-obsidian">
+                        {formatUsd(tier.unitPrice)}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
           {/* Unified Quantity + Add to Cart Row */}
           <div className="space-y-3">
             {/* Quick Quantity Presets */}
@@ -332,10 +422,13 @@ const ProductDetailInner: React.FC<{ slug: string }> = ({ slug }) => {
                     key={presetQty}
                     type="button"
                     onClick={() => setQuantity(presetQty)}
-                    className={`h-10 border font-mono text-xs font-semibold transition cursor-pointer ${
-                      isSelected
-                        ? 'border-burgundy bg-burgundy text-white'
-                        : 'border-[#DCDAD3] bg-white text-obsidian hover:border-burgundy hover:text-burgundy'
+                    disabled={!orderable}
+                    className={`h-10 border font-mono text-xs font-semibold transition ${
+                      !orderable
+                        ? 'border-[#E6E4DF] bg-graphite text-sterling/60 cursor-not-allowed'
+                        : isSelected
+                        ? 'border-burgundy bg-burgundy text-white cursor-pointer'
+                        : 'border-[#DCDAD3] bg-white text-obsidian hover:border-burgundy hover:text-burgundy cursor-pointer'
                     }`}
                   >
                     {presetQty}×
@@ -348,8 +441,9 @@ const ProductDetailInner: React.FC<{ slug: string }> = ({ slug }) => {
               <div className="inline-flex h-12 items-center justify-between border border-[#DCDAD3] bg-white px-1.5 sm:justify-start">
                 <button
                   type="button"
+                  disabled={!orderable}
                   onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                  className="flex size-9 items-center justify-center text-sterling hover:text-obsidian cursor-pointer"
+                  className="flex size-9 items-center justify-center text-sterling hover:text-obsidian disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
                   aria-label="Decrease quantity"
                 >
                   <Minus className="size-4" />
@@ -357,17 +451,19 @@ const ProductDetailInner: React.FC<{ slug: string }> = ({ slug }) => {
                 <input
                   type="number"
                   min={1}
+                  disabled={!orderable}
                   value={quantity}
                   onChange={(e) =>
                     setQuantity(Math.max(1, parseInt(e.target.value, 10) || 1))
                   }
-                  className="w-14 bg-transparent text-center font-mono text-sm font-bold text-obsidian focus:outline-none"
+                  className="w-14 bg-transparent text-center font-mono text-sm font-bold text-obsidian focus:outline-none disabled:opacity-40"
                   aria-label="Product quantity"
                 />
                 <button
                   type="button"
+                  disabled={!orderable}
                   onClick={() => setQuantity((q) => q + 1)}
-                  className="flex size-9 items-center justify-center text-sterling hover:text-obsidian cursor-pointer"
+                  className="flex size-9 items-center justify-center text-sterling hover:text-obsidian disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
                   aria-label="Increase quantity"
                 >
                   <Plus className="size-4" />
@@ -378,13 +474,18 @@ const ProductDetailInner: React.FC<{ slug: string }> = ({ slug }) => {
                 <button
                   type="button"
                   onClick={handleAdd}
-                  className={`inline-flex h-12 flex-1 items-center justify-center gap-2 px-6 text-xs font-semibold uppercase tracking-[0.18em] transition cursor-pointer active:scale-98 ${
-                    justAdded
-                      ? 'bg-spot-up text-white'
-                      : 'bg-obsidian text-white hover:bg-burgundy'
+                  disabled={!orderable}
+                  className={`inline-flex h-12 flex-1 items-center justify-center gap-2 px-6 text-xs font-semibold uppercase tracking-[0.18em] transition ${
+                    !orderable
+                      ? 'bg-[#E6E4DF] text-sterling cursor-not-allowed'
+                      : justAdded
+                      ? 'bg-spot-up text-white cursor-pointer active:scale-98'
+                      : 'bg-obsidian text-white hover:bg-burgundy cursor-pointer active:scale-98'
                   }`}
                 >
-                  {justAdded ? (
+                  {!orderable ? (
+                    <span>{statusMeta.label}</span>
+                  ) : justAdded ? (
                     <>
                       <Check className="size-4 stroke-2.5" />
                       <span>Added {safeQty} to Bag</span>
@@ -392,7 +493,11 @@ const ProductDetailInner: React.FC<{ slug: string }> = ({ slug }) => {
                   ) : (
                     <>
                       <ShoppingBag className="size-4" />
-                      <span>Add to Bag</span>
+                      <span>
+                        {product.status === 'pre_order'
+                          ? 'Pre-Order / Add to Bag'
+                          : 'Add to Bag'}
+                      </span>
                     </>
                   )}
                 </button>
@@ -416,6 +521,18 @@ const ProductDetailInner: React.FC<{ slug: string }> = ({ slug }) => {
                 </button>
               </div>
             </div>
+
+            {product.status === 'coming_soon' && comingSoonInquiryUrl && (
+              <a
+                href={comingSoonInquiryUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex w-full h-11 items-center justify-center gap-2 border border-burgundy bg-burgundy-soft/60 px-6 text-xs font-semibold uppercase tracking-[0.16em] text-burgundy hover:bg-burgundy hover:text-white transition"
+              >
+                <MessageCircle className="size-4" />
+                <span>Inquire on WhatsApp</span>
+              </a>
+            )}
           </div>
 
           {/* Clean Hairline Specifications */}
@@ -469,4 +586,3 @@ const ProductDetailInner: React.FC<{ slug: string }> = ({ slug }) => {
     </div>
   );
 };
-

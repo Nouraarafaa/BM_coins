@@ -1,16 +1,18 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Calculator, TrendingUp } from 'lucide-react';
 import { useStore } from '../../context/storeContextDef';
-import { generateSpotHistory } from '../../data/mockData';
-import type { ChartRange, WeightUnit } from '../../types';
+import { bullionApi } from '../../services/bullionApi';
+import type { ChartRange, SpotHistoryPoint, WeightUnit } from '../../types';
 import {
   calculateMeltValue,
   convertToTroyOz,
   formatUsd,
+  GRAMS_PER_TROY_OZ,
   roundUsd,
+  TROY_OZ_PER_KG,
 } from '../../utils/pricing';
 import { RollingNumber } from '../ui/RollingNumber';
 
@@ -19,16 +21,55 @@ const RANGES: ChartRange[] = ['24H', '1W', '1M', '1Y', '5Y'];
 export const LiveSpotWidget: React.FC = () => {
   const { spot } = useStore();
   const [range, setRange] = useState<ChartRange>('24H');
+  const [loadedRange, setLoadedRange] = useState<ChartRange | null>(null);
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
+  const [historyPoints, setHistoryPoints] = useState<SpotHistoryPoint[]>([]);
 
   const [calcWeight, setCalcWeight] = useState<string>('10');
   const [calcUnit, setCalcUnit] = useState<WeightUnit>('oz');
   const [calcPurity, setCalcPurity] = useState<number>(0.999);
 
-  const points = useMemo(
-    () => generateSpotHistory(range, spot.priceUsdOz),
-    [range, spot.priceUsdOz]
-  );
+  useEffect(() => {
+    let active = true;
+
+    bullionApi
+      .getSpotHistory(range)
+      .then((pts) => {
+        if (!active) return;
+        setHistoryPoints(pts);
+        setLoadedRange(range);
+      })
+      .catch(() => {
+        if (!active) return;
+        setHistoryPoints([]);
+        setLoadedRange(range);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [range]);
+
+  const isLoadingHistory = loadedRange !== range;
+
+  const handleRangeChange = (nextRange: ChartRange) => {
+    setHoverIdx(null);
+    setRange(nextRange);
+  };
+
+  const points = useMemo<SpotHistoryPoint[]>(() => {
+    if (historyPoints.length > 0) return historyPoints;
+    if (spot.priceUsdOz > 0) {
+      return [
+        {
+          timestamp: spot.updatedAt || 0,
+          label: 'Live',
+          price: spot.priceUsdOz,
+        },
+      ];
+    }
+    return [];
+  }, [historyPoints, spot.priceUsdOz, spot.updatedAt]);
 
   const width = 640;
   const height = 220;
@@ -36,19 +77,32 @@ export const LiveSpotWidget: React.FC = () => {
   const padY = 18;
 
   const { linePath, areaPath, coords, minVal, maxVal } = useMemo(() => {
+    if (points.length === 0) {
+      return {
+        linePath: '',
+        areaPath: '',
+        coords: [] as Array<SpotHistoryPoint & { x: number; y: number }>,
+        minVal: spot.priceUsdOz,
+        maxVal: spot.priceUsdOz,
+      };
+    }
+
     const prices = points.map((p) => p.price);
     const min = Math.min(...prices);
     const max = Math.max(...prices);
     const span = Math.max(max - min, 0.2);
 
-    const mapped = points.map((p, i) => {
-      const x =
-        padX + (i / Math.max(points.length - 1, 1)) * (width - padX * 2);
-      const y =
-        padY +
-        (1 - (p.price - min) / span) * (height - padY * 2);
-      return { x, y, ...p };
-    });
+    const mapped =
+      points.length === 1
+        ? [
+            { x: padX, y: height / 2, ...points[0] },
+            { x: width - padX, y: height / 2, ...points[0] },
+          ]
+        : points.map((p, i) => {
+            const x = padX + (i / (points.length - 1)) * (width - padX * 2);
+            const y = padY + (1 - (p.price - min) / span) * (height - padY * 2);
+            return { x, y, ...p };
+          });
 
     const line = mapped
       .map((pt, i) => `${i === 0 ? 'M' : 'L'} ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`)
@@ -56,7 +110,7 @@ export const LiveSpotWidget: React.FC = () => {
     const area = `${line} L ${mapped[mapped.length - 1].x.toFixed(1)} ${height} L ${mapped[0].x.toFixed(1)} ${height} Z`;
 
     return { linePath: line, areaPath: area, coords: mapped, minVal: min, maxVal: max };
-  }, [points]);
+  }, [points, spot.priceUsdOz]);
 
   const activePoint =
     hoverIdx !== null && coords[hoverIdx]
@@ -72,8 +126,10 @@ export const LiveSpotWidget: React.FC = () => {
     calcPurity
   );
 
-  const pricePerGram = roundUsd(spot.priceUsdOz / 31.1035);
-  const pricePerKilo = roundUsd(spot.priceUsdOz * 32.1507);
+  const pricePerGram =
+    spot.priceUsdGram ?? roundUsd(spot.priceUsdOz / GRAMS_PER_TROY_OZ);
+  const pricePerKilo =
+    spot.priceUsdKg ?? roundUsd(spot.priceUsdOz * TROY_OZ_PER_KG);
 
   return (
     <section id="spot-hub" className="border-b border-[#E6E4DF] bg-white py-16 sm:py-20">
@@ -122,6 +178,11 @@ export const LiveSpotWidget: React.FC = () => {
               <div>
                 <div className="text-xs text-sterling font-mono">
                   {activePoint ? activePoint.label : 'Live'} · XAG/USD
+                  {spot.isFrozen && (
+                    <span className="ml-2 border border-amber-500/40 bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-amber-800">
+                      Price Frozen
+                    </span>
+                  )}
                 </div>
                 <div className="mt-0.5 flex items-baseline gap-3">
                   <RollingNumber
@@ -139,7 +200,7 @@ export const LiveSpotWidget: React.FC = () => {
                   <button
                     key={r}
                     type="button"
-                    onClick={() => setRange(r)}
+                    onClick={() => handleRangeChange(r)}
                     className={`relative px-3 py-1 text-xs font-mono font-medium transition cursor-pointer ${
                       range === r
                         ? 'text-white'
@@ -163,81 +224,91 @@ export const LiveSpotWidget: React.FC = () => {
               className="relative h-56 w-full select-none"
               onMouseLeave={() => setHoverIdx(null)}
             >
-              <svg
-                viewBox={`0 0 ${width} ${height}`}
-                className="h-full w-full overflow-visible"
-                preserveAspectRatio="none"
-              >
-                <defs>
-                  <linearGradient id="spotAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#111111" stopOpacity="0.14" />
-                    <stop offset="100%" stopColor="#111111" stopOpacity="0.0" />
-                  </linearGradient>
-                </defs>
+              {isLoadingHistory && historyPoints.length === 0 ? (
+                <div className="flex h-full w-full items-center justify-center border border-dashed border-[#DCDAD3] bg-white/60 text-xs font-mono text-sterling">
+                  Loading {range} market history…
+                </div>
+              ) : coords.length === 0 ? (
+                <div className="flex h-full w-full items-center justify-center border border-dashed border-[#DCDAD3] bg-white/60 text-xs font-mono text-sterling">
+                  Awaiting live spot history data…
+                </div>
+              ) : (
+                <svg
+                  viewBox={`0 0 ${width} ${height}`}
+                  className="h-full w-full overflow-visible"
+                  preserveAspectRatio="none"
+                >
+                  <defs>
+                    <linearGradient id="spotAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#111111" stopOpacity="0.14" />
+                      <stop offset="100%" stopColor="#111111" stopOpacity="0.0" />
+                    </linearGradient>
+                  </defs>
 
-                {[0.25, 0.5, 0.75].map((ratio) => (
-                  <line
-                    key={ratio}
-                    x1={0}
-                    x2={width}
-                    y1={height * ratio}
-                    y2={height * ratio}
-                    stroke="rgba(17,17,17,0.08)"
-                    strokeDasharray="4 4"
-                  />
-                ))}
-
-                <path d={areaPath} fill="url(#spotAreaGrad)" />
-
-                <motion.path
-                  key={range}
-                  d={linePath}
-                  fill="none"
-                  stroke="#111111"
-                  strokeWidth="2.2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  initial={{ pathLength: 0 }}
-                  animate={{ pathLength: 1 }}
-                  transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
-                />
-
-                {activePoint && (
-                  <>
+                  {[0.25, 0.5, 0.75].map((ratio) => (
                     <line
-                      x1={activePoint.x}
-                      x2={activePoint.x}
-                      y1={0}
-                      y2={height}
-                      stroke="rgba(17,17,17,0.22)"
-                      strokeDasharray="3 3"
+                      key={ratio}
+                      x1={0}
+                      x2={width}
+                      y1={height * ratio}
+                      y2={height * ratio}
+                      stroke="rgba(17,17,17,0.08)"
+                      strokeDasharray="4 4"
                     />
-                    <circle
-                      cx={activePoint.x}
-                      cy={activePoint.y}
-                      r="5"
-                      fill="#111111"
-                      stroke="#FFFFFF"
-                      strokeWidth="2.5"
-                    />
-                  </>
-                )}
+                  ))}
 
-                {coords.map((pt, idx) => {
-                  const colWidth = width / coords.length;
-                  return (
-                    <rect
-                      key={pt.timestamp}
-                      x={Math.max(0, pt.x - colWidth / 2)}
-                      y={0}
-                      width={colWidth}
-                      height={height}
-                      fill="transparent"
-                      onMouseEnter={() => setHoverIdx(idx)}
-                    />
-                  );
-                })}
-              </svg>
+                  <path d={areaPath} fill="url(#spotAreaGrad)" />
+
+                  <motion.path
+                    key={`${range}-${coords.length}`}
+                    d={linePath}
+                    fill="none"
+                    stroke="#111111"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    initial={{ pathLength: 0 }}
+                    animate={{ pathLength: 1 }}
+                    transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+                  />
+
+                  {activePoint && (
+                    <>
+                      <line
+                        x1={activePoint.x}
+                        x2={activePoint.x}
+                        y1={0}
+                        y2={height}
+                        stroke="rgba(17,17,17,0.22)"
+                        strokeDasharray="3 3"
+                      />
+                      <circle
+                        cx={activePoint.x}
+                        cy={activePoint.y}
+                        r="5"
+                        fill="#111111"
+                        stroke="#FFFFFF"
+                        strokeWidth="2.5"
+                      />
+                    </>
+                  )}
+
+                  {coords.map((pt, idx) => {
+                    const colWidth = width / Math.max(coords.length, 1);
+                    return (
+                      <rect
+                        key={`${pt.timestamp}-${idx}`}
+                        x={Math.max(0, pt.x - colWidth / 2)}
+                        y={0}
+                        width={colWidth}
+                        height={height}
+                        fill="transparent"
+                        onMouseEnter={() => setHoverIdx(idx)}
+                      />
+                    );
+                  })}
+                </svg>
+              )}
             </div>
 
             <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#E6E4DF] pt-3 text-xs text-sterling font-mono">

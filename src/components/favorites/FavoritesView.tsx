@@ -7,7 +7,7 @@ import { useStore } from '../../context/storeContextDef';
 import { ProductCard } from '../home/ProductCard';
 
 export const FavoritesView: React.FC = () => {
-  const { products, favorites, addToCart, clearFavorites, setIsCartOpen } =
+  const { products, favorites, addToCart, clearFavorites, setIsCartOpen, showToast } =
     useStore();
 
   const favoriteProducts = useMemo(
@@ -16,10 +16,22 @@ export const FavoritesView: React.FC = () => {
   );
 
   const handleAddAllToBag = () => {
-    favoriteProducts.forEach((p) => {
+    const orderable = favoriteProducts.filter((p) => p.isOrderable);
+    const skippedCount = favoriteProducts.length - orderable.length;
+
+    orderable.forEach((p) => {
       addToCart(p.id, 1);
     });
-    setIsCartOpen(true);
+
+    if (orderable.length > 0) {
+      setIsCartOpen(true);
+    }
+
+    if (skippedCount > 0) {
+      showToast(
+        `Skipped ${skippedCount} unavailable item${skippedCount === 1 ? '' : 's'} (Out of Stock / Coming Soon).`
+      );
+    }
   };
 
   return (

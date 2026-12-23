@@ -1,66 +1,256 @@
 'use client';
 
-import React from 'react';
-import Link from 'next/link';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import {
-  ArrowRight,
-  Lock,
-  MessageCircle,
-  Minus,
-  Plus,
-  ShoppingBag,
-  Trash2,
-  X,
-} from 'lucide-react';
+import { CheckCircle2, Lock, ShoppingBag, X } from 'lucide-react';
 import { useStore } from '../../context/storeContextDef';
-import { calculateProductUnitPrice, formatUsd } from '../../utils/pricing';
-import { BullionArtwork } from '../bullion/BullionArtwork';
-import { RollingNumber } from '../ui/RollingNumber';
-
-const WHATSAPP_NUMBER = '15551234567';
+import { bullionApi } from '../../services/bullionApi';
+import type {
+  CartQuoteResponse,
+  OrderCustomerInput,
+  OrderResponse,
+} from '../../types';
+import { CartBagReviewStep } from './CartBagReviewStep';
+import { CartCheckoutFormStep } from './CartCheckoutFormStep';
+import {
+  type CheckoutApiAlert,
+  type CheckoutFieldErrors,
+  type CheckoutStep,
+  EMPTY_CHECKOUT_DRAFT,
+  extractRemainingSeconds,
+  mapCheckoutApiError,
+  normalizePhoneForPayload,
+  validateCheckoutDraft,
+} from './checkoutHelpers';
+import { CartOrderConfirmedStep } from './CartOrderConfirmedStep';
 
 export const CartDrawer: React.FC = () => {
   const {
+    storeConfig,
     isCartOpen,
     setIsCartOpen,
     cart,
     products,
-    spot,
     cartSubtotal,
     cartCount,
     updateCartQty,
     removeFromCart,
     clearCart,
+    refreshLivePrices,
   } = useStore();
 
-  const buildWhatsAppCartLink = () => {
-    const lines = cart
-      .map((item) => {
-        const product = products.find((p) => p.id === item.productId);
-        if (!product) return null;
-        const { unitPrice } = calculateProductUnitPrice(
-          product,
-          spot.priceUsdOz,
-          item.quantity,
-          spot.globalMarkupPercent
-        );
-        return `- ${item.quantity} x ${product.shortName} @ ${formatUsd(
-          unitPrice
-        )} = ${formatUsd(unitPrice * item.quantity)}`;
-      })
-      .filter(Boolean);
+  const [step, setStep] = useState<CheckoutStep>('review');
+  const [quote, setQuote] = useState<CartQuoteResponse | null>(null);
+  const [remainingSeconds, setRemainingSeconds] = useState<number>(0);
+  const [isQuoting, setIsQuoting] = useState<boolean>(false);
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [customer, setCustomer] =
+    useState<OrderCustomerInput>(EMPTY_CHECKOUT_DRAFT);
+  const [acceptedTerms, setAcceptedTerms] = useState<boolean>(false);
+  const [fieldErrors, setFieldErrors] = useState<CheckoutFieldErrors>({});
+  const [apiAlert, setApiAlert] = useState<CheckoutApiAlert | null>(null);
+  const [confirmedOrder, setConfirmedOrder] = useState<OrderResponse | null>(
+    null
+  );
 
-    const msg = [
-      'BMcoins Quote Request',
-      'Items:',
-      ...lines,
-      `Spot at inquiry: ${formatUsd(spot.priceUsdOz)}/oz`,
-      `Estimated Total: ${formatUsd(cartSubtotal)}`,
-    ].join('\n');
+  const quoteRequestIdRef = useRef(0);
+  const cartSignature = useMemo(
+    () => cart.map((item) => `${item.productId}:${item.quantity}`).join('|'),
+    [cart]
+  );
+  const quoteCartSignatureRef = useRef<string>('');
 
-    return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
-  };
+  const requestQuote = useCallback(async () => {
+    if (cart.length === 0) return;
+    const reqId = ++quoteRequestIdRef.current;
+    const snapshotSig = cartSignature;
+
+    setIsQuoting(true);
+    setApiAlert(null);
+
+    try {
+      const nextQuote = await bullionApi.createCartQuote(
+        cart.map((item) => ({
+          productId: item.productId,
+          quantity: item.quantity,
+        }))
+      );
+      if (quoteRequestIdRef.current !== reqId) return;
+      quoteCartSignatureRef.current = snapshotSig;
+      setQuote(nextQuote);
+      setRemainingSeconds(extractRemainingSeconds(nextQuote.expiresAt));
+    } catch (err) {
+      if (quoteRequestIdRef.current !== reqId) return;
+      setQuote(null);
+      setRemainingSeconds(0);
+      const mapped = mapCheckoutApiError(err);
+      setApiAlert(mapped);
+      if (mapped.returnToBag) {
+        void refreshLivePrices();
+      }
+    } finally {
+      if (quoteRequestIdRef.current === reqId) {
+        setIsQuoting(false);
+      }
+    }
+  }, [cart, cartSignature, refreshLivePrices]);
+
+  // Real-time countdown driven by authoritative expiresAt timestamp
+  useEffect(() => {
+    if (step !== 'checkout' || !quote || !isCartOpen) return;
+
+    const tick = () => {
+      setRemainingSeconds(extractRemainingSeconds(quote.expiresAt));
+    };
+    tick();
+    const timer = window.setInterval(tick, 1000);
+    return () => window.clearInterval(timer);
+  }, [step, quote, isCartOpen]);
+
+  // Invalidate stale quote when bag items or quantities change
+  useEffect(() => {
+    if (
+      quote &&
+      quoteCartSignatureRef.current &&
+      quoteCartSignatureRef.current !== cartSignature
+    ) {
+      setQuote(null);
+      setRemainingSeconds(0);
+    }
+  }, [cartSignature, quote]);
+
+  const handleClose = useCallback(() => {
+    setIsCartOpen(false);
+    if (step === 'confirmed') {
+      setStep('review');
+      setConfirmedOrder(null);
+      setQuote(null);
+      setRemainingSeconds(0);
+      setApiAlert(null);
+      setFieldErrors({});
+      setAcceptedTerms(false);
+      setCustomer(EMPTY_CHECKOUT_DRAFT);
+    }
+  }, [setIsCartOpen, step]);
+
+  const handleProceedToCheckout = useCallback(() => {
+    setStep('checkout');
+    setApiAlert(null);
+    setFieldErrors({});
+    void requestQuote();
+  }, [requestQuote]);
+
+  const handleBackToBag = useCallback(() => {
+    setStep('review');
+  }, []);
+
+  const handleFieldChange = useCallback(
+    <K extends keyof OrderCustomerInput>(
+      field: K,
+      value: OrderCustomerInput[K]
+    ) => {
+      setCustomer((prev) => ({ ...prev, [field]: value }));
+      if (field in fieldErrors) {
+        setFieldErrors((prev) => ({ ...prev, [field]: undefined }));
+      }
+    },
+    [fieldErrors]
+  );
+
+  const handleTermsChange = useCallback((checked: boolean) => {
+    setAcceptedTerms(checked);
+    setFieldErrors((prev) => ({ ...prev, acceptedTerms: undefined }));
+  }, []);
+
+  const handleSubmitOrder = useCallback(
+    async (e: React.FormEvent) => {
+      e.preventDefault();
+      if (isSubmitting || isQuoting) return;
+
+      setApiAlert(null);
+      const validationErrors = validateCheckoutDraft(customer, acceptedTerms);
+      if (Object.keys(validationErrors).length > 0) {
+        setFieldErrors(validationErrors);
+        return;
+      }
+
+      if (!quote || remainingSeconds <= 0) {
+        setApiAlert({
+          code: 'PRICE_LOCK_EXPIRED',
+          message:
+            'Your price lock has expired. Please refresh your locked quote before submitting.',
+          needsQuoteRefresh: true,
+        });
+        return;
+      }
+
+      setIsSubmitting(true);
+      try {
+        // Persist-first: create order in Django BEFORE opening WhatsApp
+        const response = await bullionApi.createOrder({
+          lockToken: quote.lockToken,
+          customer: {
+            firstName: customer.firstName.trim(),
+            lastName: customer.lastName.trim(),
+            phone: normalizePhoneForPayload(customer.phone),
+            email: customer.email.trim().toLowerCase(),
+            state: customer.state.trim().toUpperCase(),
+            city: customer.city?.trim() || '',
+            preferredContact: customer.preferredContact,
+            notes: customer.notes?.trim() || '',
+          },
+          acceptedTerms: true,
+          items: cart.map((item) => ({
+            productId: item.productId,
+            quantity: item.quantity,
+          })),
+        });
+
+        setConfirmedOrder(response);
+        setStep('confirmed');
+        setQuote(null);
+        setRemainingSeconds(0);
+        clearCart();
+
+        if (response.whatsappUrl && response.whatsappUrl.startsWith('https://')) {
+          window.open(response.whatsappUrl, '_blank', 'noopener,noreferrer');
+        }
+      } catch (err) {
+        const mapped = mapCheckoutApiError(err);
+        setApiAlert(mapped);
+        if (mapped.returnToBag) {
+          void refreshLivePrices();
+        }
+      } finally {
+        setIsSubmitting(false);
+      }
+    },
+    [
+      acceptedTerms,
+      cart,
+      clearCart,
+      customer,
+      isQuoting,
+      isSubmitting,
+      quote,
+      refreshLivePrices,
+      remainingSeconds,
+    ]
+  );
+
+  const headerTitle =
+    step === 'confirmed'
+      ? 'Order Confirmed'
+      : step === 'checkout'
+      ? 'Checkout'
+      : 'Your Bag';
+
+  const HeaderIcon =
+    step === 'confirmed'
+      ? CheckCircle2
+      : step === 'checkout'
+      ? Lock
+      : ShoppingBag;
 
   return (
     <AnimatePresence>
@@ -70,7 +260,7 @@ export const CartDrawer: React.FC = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            onClick={() => setIsCartOpen(false)}
+            onClick={handleClose}
             className="fixed inset-0 z-50 bg-obsidian/45 backdrop-blur-xs"
           />
 
@@ -84,18 +274,24 @@ export const CartDrawer: React.FC = () => {
           >
             <div className="flex items-center justify-between border-b border-[#E6E4DF] px-6 py-4">
               <div className="flex items-center gap-2.5">
-                <ShoppingBag className="size-4 text-burgundy" />
+                <HeaderIcon
+                  className={`size-4 ${
+                    step === 'confirmed' ? 'text-emerald-700' : 'text-burgundy'
+                  }`}
+                />
                 <h2 className="font-serif-display text-2xl font-semibold text-obsidian">
-                  Your Bag
+                  {headerTitle}
                 </h2>
-                <span className="bg-burgundy px-2 py-0.5 font-mono text-[11px] font-bold text-white">
-                  {cartCount}
-                </span>
+                {step === 'review' && (
+                  <span className="bg-burgundy px-2 py-0.5 font-mono text-[11px] font-bold text-white">
+                    {cartCount}
+                  </span>
+                )}
               </div>
 
               <button
                 type="button"
-                onClick={() => setIsCartOpen(false)}
+                onClick={handleClose}
                 className="border border-[#E6E4DF] p-2 text-sterling hover:border-obsidian hover:text-obsidian transition cursor-pointer"
                 aria-label="Close bag"
               >
@@ -103,152 +299,45 @@ export const CartDrawer: React.FC = () => {
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto px-6 py-5 space-y-3 bg-graphite/55">
-              {cart.length === 0 ? (
-                <div className="flex h-full flex-col items-center justify-center text-center py-16">
-                  <ShoppingBag className="size-7 text-sterling/50" />
-                  <p className="mt-3 font-serif-display text-xl font-semibold text-obsidian">
-                    Your bag is empty
-                  </p>
-                </div>
-              ) : (
-                cart.map((item) => {
-                  const product = products.find((p) => p.id === item.productId);
-                  if (!product) return null;
-                  const { unitPrice, activeTier } = calculateProductUnitPrice(
-                    product,
-                    spot.priceUsdOz,
-                    item.quantity,
-                    spot.globalMarkupPercent
-                  );
-                  const lineTotal = unitPrice * item.quantity;
+            {step === 'review' && (
+              <CartBagReviewStep
+                cart={cart}
+                products={products}
+                cartSubtotal={cartSubtotal}
+                priceLockMinutes={storeConfig.priceLockMinutes || 10}
+                highlightedProductId={apiAlert?.affectedProductId}
+                onCloseDrawer={handleClose}
+                onUpdateQty={updateCartQty}
+                onRemoveItem={removeFromCart}
+                onClearCart={clearCart}
+                onProceedToCheckout={handleProceedToCheckout}
+              />
+            )}
 
-                  return (
-                    <motion.div
-                      key={item.productId}
-                      layout
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, x: 40 }}
-                      className="border border-[#E6E4DF] bg-white p-3.5"
-                    >
-                      <div className="flex gap-3">
-                        <div className="size-16 shrink-0 bg-graphite p-1.5">
-                          <BullionArtwork type={product.visualType} />
-                        </div>
+            {step === 'checkout' && (
+              <CartCheckoutFormStep
+                quote={quote}
+                remainingSeconds={remainingSeconds}
+                isQuoting={isQuoting}
+                isSubmitting={isSubmitting}
+                customer={customer}
+                acceptedTerms={acceptedTerms}
+                fieldErrors={fieldErrors}
+                apiAlert={apiAlert}
+                disclaimer={storeConfig.checkoutDisclaimer}
+                onFieldChange={handleFieldChange}
+                onTermsChange={handleTermsChange}
+                onRefreshQuote={requestQuote}
+                onBackToBag={handleBackToBag}
+                onSubmit={handleSubmitOrder}
+              />
+            )}
 
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-start justify-between gap-2">
-                            <Link
-                              href={`/product/${product.slug}`}
-                              onClick={() => setIsCartOpen(false)}
-                              className="font-serif-display text-base font-semibold text-obsidian hover:opacity-70 transition leading-tight line-clamp-2"
-                            >
-                              {product.shortName}
-                            </Link>
-                            <button
-                              type="button"
-                              onClick={() => removeFromCart(product.id)}
-                              className="text-sterling hover:text-spot-down transition cursor-pointer"
-                              aria-label={`Remove ${product.shortName}`}
-                            >
-                              <Trash2 className="size-4" />
-                            </button>
-                          </div>
-
-                          <div className="mt-1 flex items-center gap-2 text-[11px] font-mono text-sterling">
-                            <span>{formatUsd(unitPrice)} / ea</span>
-                            {activeTier && (
-                              <span className="bg-graphite px-1.5 py-0.5 text-[10px] font-medium text-obsidian">
-                                Tier {activeTier.minQty}+
-                              </span>
-                            )}
-                          </div>
-
-                          <div className="mt-2.5 flex items-center justify-between">
-                            <div className="inline-flex items-center border border-[#DCDAD3] bg-graphite">
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  updateCartQty(product.id, item.quantity - 1)
-                                }
-                                className="p-1.5 text-sterling hover:text-obsidian cursor-pointer"
-                                aria-label="Decrease quantity"
-                              >
-                                <Minus className="size-3" />
-                              </button>
-                              <span className="min-w-[2.2rem] text-center font-mono text-xs font-semibold text-obsidian">
-                                {item.quantity}
-                              </span>
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  updateCartQty(product.id, item.quantity + 1)
-                                }
-                                className="p-1.5 text-sterling hover:text-obsidian cursor-pointer"
-                                aria-label="Increase quantity"
-                              >
-                                <Plus className="size-3" />
-                              </button>
-                            </div>
-
-                            <RollingNumber
-                              value={lineTotal}
-                              className="text-sm font-bold text-obsidian"
-                            />
-                          </div>
-                        </div>
-                      </div>
-                    </motion.div>
-                  );
-                })
-              )}
-            </div>
-
-            {cart.length > 0 && (
-              <div className="border-t border-[#E6E4DF] bg-white p-6 space-y-4">
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between text-xs text-sterling">
-                    <span className="uppercase tracking-[0.16em] text-[10px] font-semibold">
-                      Estimated Total
-                    </span>
-                    <RollingNumber
-                      value={cartSubtotal}
-                      className="text-xl font-bold text-obsidian"
-                    />
-                  </div>
-                  <p className="text-[11px] text-sterling">
-                    Shipping options &amp; insured delivery are arranged directly by our sales desk.
-                  </p>
-                </div>
-
-                <div className="grid gap-2.5">
-                  <a
-                    href={buildWhatsAppCartLink()}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-2 bg-obsidian px-5 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-white hover:bg-burgundy transition"
-                  >
-                    <MessageCircle className="size-4" />
-                    <span>Send Quote via WhatsApp</span>
-                    <ArrowRight className="size-3.5" />
-                  </a>
-
-                  <div className="flex items-center justify-between border border-[#E6E4DF] bg-graphite px-3.5 py-2.5 text-[11px] text-sterling">
-                    <span className="inline-flex items-center gap-1.5">
-                      <Lock className="size-3.5 text-obsidian" />
-                      10-Min Price Lock arrives in Phase 3
-                    </span>
-                    <button
-                      type="button"
-                      onClick={clearCart}
-                      className="text-obsidian hover:text-spot-down underline cursor-pointer"
-                    >
-                      Clear
-                    </button>
-                  </div>
-                </div>
-              </div>
+            {step === 'confirmed' && confirmedOrder && (
+              <CartOrderConfirmedStep
+                order={confirmedOrder}
+                onContinueBrowsing={handleClose}
+              />
             )}
           </motion.aside>
         </>

@@ -96,9 +96,11 @@ export const Navbar: React.FC<NavbarProps> = ({
                               <span className="text-xs font-medium text-obsidian">
                                 {child.name}
                               </span>
-                              <span className="text-[11px] font-mono text-sterling">
-                                +${child.defaultPremiumFixed.toFixed(2)}
-                              </span>
+                              {typeof child.productCount === 'number' && (
+                                <span className="text-[11px] font-mono text-sterling">
+                                  {child.productCount}
+                                </span>
+                              )}
                             </button>
                           ))}
                         </div>

@@ -3,7 +3,7 @@
 import React from 'react';
 import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
 import { useStore } from '../../context/storeContextDef';
-import { formatUsd } from '../../utils/pricing';
+import { formatUsd, GRAMS_PER_TROY_OZ, TROY_OZ_PER_KG } from '../../utils/pricing';
 import { RollingNumber } from '../ui/RollingNumber';
 
 export const SpotTickerBar: React.FC = () => {
@@ -27,6 +27,11 @@ export const SpotTickerBar: React.FC = () => {
         <span className="uppercase tracking-[0.2em] text-burgundy-light font-semibold">
           Silver Spot (XAG/USD)
         </span>
+        {spot.isFrozen && (
+          <span className="border border-amber-400/50 bg-amber-500/20 px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-[0.14em] text-amber-300">
+            Price Frozen
+          </span>
+        )}
         <RollingNumber
           value={spot.priceUsdOz}
           suffix="/oz"
@@ -61,7 +66,7 @@ export const SpotTickerBar: React.FC = () => {
 
       <span className="size-1 rounded-full bg-burgundy-light" />
       <span className="font-mono uppercase tracking-[0.16em] text-white/60">
-        Gram {formatUsd(spot.priceUsdOz / 31.1035)} · Kilo {formatUsd(spot.priceUsdOz * 32.1507)}
+        Gram {formatUsd(spot.priceUsdGram ?? spot.priceUsdOz / GRAMS_PER_TROY_OZ)} · Kilo {formatUsd(spot.priceUsdKg ?? spot.priceUsdOz * TROY_OZ_PER_KG)}
       </span>
 
       <span className="size-1 rounded-full bg-burgundy-light" />

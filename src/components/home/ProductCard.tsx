@@ -7,9 +7,10 @@ import { Check, Heart, Plus, ShoppingBag } from 'lucide-react';
 import { useStore } from '../../context/storeContextDef';
 import type { Product } from '../../types';
 import {
-  calculateProductUnitPrice,
   formatWeightLabel,
+  getProductUnitPriceForQty,
 } from '../../utils/pricing';
+import { PRODUCT_STATUS_META } from '../../utils/productStatus';
 import { BullionArtwork } from '../bullion/BullionArtwork';
 import { RollingNumber } from '../ui/RollingNumber';
 
@@ -19,21 +20,18 @@ interface ProductCardProps {
 }
 
 /**
- * Boutique Silver Bullion Card (Artsy Silver inspired).
- * Clean gallery frame with subtle 3D tilt, metallic sheen, and crisp hover Add bar.
+ * Boutique Silver Bullion Card.
+ * Displays Total-only live price, uploaded photo (with SVG fallback), and 4 availability statuses.
  */
 export const ProductCard: React.FC<ProductCardProps> = ({ product, index = 0 }) => {
-  const { spot, addToCart, isFavorite, toggleFavorite } = useStore();
+  const { addToCart, isFavorite, toggleFavorite } = useStore();
   const cardRef = useRef<HTMLDivElement>(null);
   const [justAdded, setJustAdded] = useState<boolean>(false);
   const favorited = isFavorite(product.id);
 
-  const { unitPrice } = calculateProductUnitPrice(
-    product,
-    spot.priceUsdOz,
-    1,
-    spot.globalMarkupPercent
-  );
+  const { unitPrice } = getProductUnitPriceForQty(product, 1);
+  const statusMeta = PRODUCT_STATUS_META[product.status] ?? PRODUCT_STATUS_META.in_stock;
+  const orderable = product.isOrderable && statusMeta.isOrderable;
 
   // Subtle 3D Tilt
   const mx = useMotionValue(0.5);
@@ -58,6 +56,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, index = 0 }) 
   const handleAdd = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
     e.stopPropagation();
+    if (!orderable) return;
     const btnRect = e.currentTarget.getBoundingClientRect();
     addToCart(product.id, 1, {
       x: btnRect.left + btnRect.width / 2,
@@ -96,15 +95,19 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, index = 0 }) 
         />
 
         {/* Top Minimal Label */}
-        <div className="relative z-10 flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.14em] text-sterling">
+        <div className="relative z-10 flex items-center justify-between gap-2 text-[10px] font-mono uppercase tracking-[0.14em] text-sterling">
           <span>
             {formatWeightLabel(product.weight, product.weightUnit)} · {product.purity}
           </span>
-          {product.isBestSeller && (
+          {product.status !== 'in_stock' ? (
+            <span className={`px-2 py-0.5 text-[9px] font-semibold tracking-[0.14em] ${statusMeta.cardLabelClass}`}>
+              {statusMeta.label}
+            </span>
+          ) : product.isBestSeller ? (
             <span className="bg-burgundy px-2 py-0.5 text-[9px] font-semibold tracking-[0.18em] text-white">
               BEST SELLER
             </span>
-          )}
+          ) : null}
         </div>
 
         {/* Clean Gallery Frame + Slide-Up Quick Add */}
@@ -135,22 +138,39 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, index = 0 }) 
             href={`/product/${product.slug}`}
             className="flex h-48 items-center justify-center p-5"
           >
-            <div className="size-36 transition-transform duration-500 group-hover:scale-108">
-              <BullionArtwork type={product.visualType} />
-            </div>
+            {product.imageUrl ? (
+              <img
+                src={product.imageUrl}
+                alt={product.name}
+                className="h-38 w-38 object-contain transition-transform duration-500 group-hover:scale-106"
+              />
+            ) : (
+              <div className="size-36 transition-transform duration-500 group-hover:scale-108">
+                <BullionArtwork type={product.visualType} />
+              </div>
+            )}
           </Link>
 
           <button
             type="button"
             onClick={handleAdd}
-            className={`absolute inset-x-0 bottom-0 flex items-center justify-center gap-2 py-2.5 text-[10px] font-semibold uppercase tracking-[0.2em] transition-all duration-300 cursor-pointer ${
-              justAdded
-                ? 'translate-y-0 bg-spot-up text-white'
-                : 'translate-y-0 lg:translate-y-full lg:group-hover:translate-y-0 bg-obsidian text-white hover:bg-burgundy'
+            disabled={!orderable}
+            className={`absolute inset-x-0 bottom-0 flex items-center justify-center gap-2 py-2.5 text-[10px] font-semibold uppercase tracking-[0.2em] transition-all duration-300 ${
+              !orderable
+                ? 'translate-y-0 bg-[#E6E4DF] text-sterling cursor-not-allowed'
+                : justAdded
+                ? 'translate-y-0 bg-spot-up text-white cursor-pointer'
+                : 'translate-y-0 lg:translate-y-full lg:group-hover:translate-y-0 bg-obsidian text-white hover:bg-burgundy cursor-pointer'
             }`}
-            aria-label={`Add ${product.shortName} to bag`}
+            aria-label={
+              orderable
+                ? `Add ${product.shortName} to bag`
+                : `${product.shortName} is ${statusMeta.label}`
+            }
           >
-            {justAdded ? (
+            {!orderable ? (
+              <span>{statusMeta.label}</span>
+            ) : justAdded ? (
               <>
                 <Check className="size-3.5 stroke-2.5" />
                 <span>Added to Bag</span>
@@ -158,14 +178,14 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, index = 0 }) 
             ) : (
               <>
                 <ShoppingBag className="size-3.5" />
-                <span>Quick Add</span>
+                <span>{product.status === 'pre_order' ? 'Pre-Order' : 'Quick Add'}</span>
                 <Plus className="size-3" />
               </>
             )}
           </button>
         </div>
 
-        {/* Minimal Footer: Title + Live Price */}
+        {/* Minimal Footer: Title + Total Live Price */}
         <div className="relative z-10 flex flex-1 flex-col justify-between gap-2 pt-1">
           <Link href={`/product/${product.slug}`} className="block">
             <h3 className="font-serif-display text-lg font-semibold text-obsidian leading-snug line-clamp-2 group-hover:opacity-75 transition-opacity">

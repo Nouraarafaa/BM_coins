@@ -7,16 +7,20 @@ import type {
   FlyingItemPayload,
   Product,
   SpotPriceState,
+  StoreConfig,
 } from '../types';
 
 export interface StoreContextValue {
+  storeConfig: StoreConfig;
   spot: SpotPriceState;
   previousSpotPrice: number;
   spotTrend: 'up' | 'down' | 'flat';
   secondsAgo: number;
   isLivePaused: boolean;
   toggleLivePaused: () => void;
-  simulateSpotTick: (deltaOverride?: number) => void;
+  refreshLivePrices: () => Promise<void>;
+  isLoadingCatalog: boolean;
+  catalogError: string | null;
   categories: Category[];
   products: Product[];
   cart: CartItem[];
@@ -34,6 +38,7 @@ export interface StoreContextValue {
   clearCart: () => void;
   flyingItems: FlyingItemPayload[];
   toastMessage: string | null;
+  showToast: (msg: string) => void;
   activeCategory: string;
   setActiveCategory: (slug: string) => void;
   searchQuery: string;
@@ -56,4 +61,3 @@ export function useStore(): StoreContextValue {
   }
   return ctx;
 }
-

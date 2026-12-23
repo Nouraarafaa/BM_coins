@@ -52,8 +52,11 @@ export const CategoriesSection: React.FC<CategoriesSectionProps> = ({
         <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4 lg:gap-6">
           {categories.map((cat, idx) => {
             const isSelected = activeCategory === cat.slug;
-            const count = products.filter((p) => p.categorySlug === cat.slug).length;
-            const visual = visualMap[cat.slug] ?? 'eagle-coin';
+            const count =
+              typeof cat.productCount === 'number'
+                ? cat.productCount
+                : products.filter((p) => p.categorySlug === cat.slug).length;
+            const visual = cat.visualType ?? visualMap[cat.slug] ?? 'eagle-coin';
 
             return (
               <motion.button
@@ -97,9 +100,17 @@ export const CategoriesSection: React.FC<CategoriesSectionProps> = ({
                     repeat: Infinity,
                     ease: 'easeInOut',
                   }}
-                  className="relative z-10 mt-2 mb-4 size-20 sm:size-28 transition-transform duration-500 group-hover:scale-106"
+                  className="relative z-10 mt-2 mb-4 size-20 sm:size-28 transition-transform duration-500 group-hover:scale-106 flex items-center justify-center"
                 >
-                  <BullionArtwork type={visual} />
+                  {cat.imageUrl ? (
+                    <img
+                      src={cat.imageUrl}
+                      alt={cat.name}
+                      className="h-full w-full object-contain"
+                    />
+                  ) : (
+                    <BullionArtwork type={visual} />
+                  )}
                 </motion.div>
 
                 <h3 className="relative z-10 text-xs sm:text-sm font-semibold uppercase tracking-[0.16em] sm:tracking-[0.18em] text-obsidian">

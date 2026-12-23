@@ -1,10 +1,11 @@
 import type { PriceTier, Product, WeightUnit } from '../types';
 
-export const GRAMS_PER_TROY_OZ = 31.1035;
-export const TROY_OZ_PER_KG = 32.1507;
+/** Exact international Troy Ounce conversion constants (matches Django backend). */
+export const GRAMS_PER_TROY_OZ = 31.1034768;
+export const TROY_OZ_PER_KG = 1000 / GRAMS_PER_TROY_OZ;
 
 /**
- * Converts a product weight into Troy Ounces (PRD Section 3.3).
+ * Converts a weight into Troy Ounces using exact international precision.
  */
 export function convertToTroyOz(weight: number, unit: WeightUnit): number {
   switch (unit) {
@@ -25,7 +26,7 @@ export function roundUsd(value: number): number {
 }
 
 /**
- * Calculates the pure silver Melt Value in USD.
+ * Calculates the pure silver Melt Value in USD for the public Melt Calculator.
  * Melt Value = Spot_oz * Weight_oz * Purity
  */
 export function calculateMeltValue(
@@ -39,7 +40,7 @@ export function calculateMeltValue(
 }
 
 /**
- * Finds the applicable volume tier for a given quantity.
+ * Finds the applicable server-computed volume tier for a given quantity.
  */
 export function getTierForQuantity(
   tiers: PriceTier[],
@@ -50,98 +51,26 @@ export function getTierForQuantity(
   const match = sorted.find(
     (t) => quantity >= t.minQty && (t.maxQty === null || quantity <= t.maxQty)
   );
-  return match ?? sorted[sorted.length - 1];
+  if (match) return match;
+  return quantity < sorted[0].minQty ? sorted[0] : sorted[sorted.length - 1];
 }
 
 /**
- * Computes unit price for a product at a given spot price and quantity (PRD Section 3.3).
- * Unit Price = Melt Value + Premium_fixed + (Melt Value * Premium_%)
+ * Returns the customer-facing Total unit price computed by Django for a given quantity.
+ * Zero client-side commission math — reads strictly from server-provided totals & tiers.
  */
-export function calculateProductUnitPrice(
-  product: Product,
-  spotUsdOz: number,
-  quantity = 1,
-  globalMarkupPercent = 0
+export function getProductUnitPriceForQty(
+  product: Pick<Product, 'unitPrice' | 'tiers'>,
+  quantity = 1
 ): {
   unitPrice: number;
-  meltValue: number;
-  premiumApplied: number;
   activeTier: PriceTier | null;
 } {
-  const meltValue = calculateMeltValue(
-    spotUsdOz,
-    product.weight,
-    product.weightUnit,
-    product.purity
-  );
-
-  if (product.pricingMode === 'manual' && product.manualPrice !== null) {
-    const withGlobal = roundUsd(
-      product.manualPrice * (1 + globalMarkupPercent / 100)
-    );
-    return {
-      unitPrice: withGlobal,
-      meltValue,
-      premiumApplied: roundUsd(withGlobal - meltValue),
-      activeTier: null,
-    };
-  }
-
   const activeTier = getTierForQuantity(product.tiers, quantity);
-  const fixedPremium = activeTier ? activeTier.premiumFixed : product.premiumFixed;
-  const percentPremium =
-    activeTier?.premiumPercent !== undefined
-      ? activeTier.premiumPercent
-      : product.premiumPercent;
-
-  const basePrice =
-    meltValue + fixedPremium + meltValue * (percentPremium / 100);
-  const unitPrice = roundUsd(basePrice * (1 + globalMarkupPercent / 100));
-
   return {
-    unitPrice,
-    meltValue,
-    premiumApplied: roundUsd(unitPrice - meltValue),
+    unitPrice: activeTier ? activeTier.unitPrice : product.unitPrice,
     activeTier,
   };
-}
-
-/**
- * Returns the "As low as $X over spot" metric using the lowest-premium tier.
- */
-export function getLowestPremiumOverSpot(
-  product: Product,
-  spotUsdOz: number
-): number {
-  if (product.pricingMode === 'manual' && product.manualPrice !== null) {
-    const melt = calculateMeltValue(
-      spotUsdOz,
-      product.weight,
-      product.weightUnit,
-      product.purity
-    );
-    return Math.max(0, roundUsd(product.manualPrice - melt));
-  }
-
-  const lowestTier = product.tiers.length
-    ? [...product.tiers].sort((a, b) => a.minQty - b.minQty)[product.tiers.length - 1]
-    : null;
-
-  const weightOz = convertToTroyOz(product.weight, product.weightUnit);
-  const melt = calculateMeltValue(
-    spotUsdOz,
-    product.weight,
-    product.weightUnit,
-    product.purity
-  );
-  const fixed = lowestTier ? lowestTier.premiumFixed : product.premiumFixed;
-  const pct =
-    lowestTier?.premiumPercent !== undefined
-      ? lowestTier.premiumPercent
-      : product.premiumPercent;
-
-  const totalPremium = fixed + melt * (pct / 100);
-  return roundUsd(totalPremium / Math.max(weightOz, 0.0001));
 }
 
 export function formatUsd(amount: number): string {
