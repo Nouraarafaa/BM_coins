@@ -34,17 +34,17 @@ export const StorefrontShell: React.FC<{ children: React.ReactNode }> = ({
       {catalogError && (
         <div
           role="alert"
-          className="border-b border-[#FDE68A] bg-[#FFFBEB] px-4 py-2.5 text-xs text-amber-900"
+          className="border-b border-burgundy/20 bg-burgundy-soft py-2.5 text-xs text-obsidian"
         >
-          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-2">
-              <AlertTriangle className="size-4 shrink-0 text-amber-700" />
-              {catalogError}
+          <div className="mx-auto flex w-full max-w-[1600px] flex-wrap items-center justify-between gap-2 px-4 sm:px-10 xl:px-16">
+            <span className="inline-flex items-center gap-2 font-medium">
+              <AlertTriangle className="size-4 shrink-0 text-burgundy" />
+              <span>{catalogError}</span>
             </span>
             <button
               type="button"
               onClick={() => void refreshLivePrices()}
-              className="inline-flex items-center gap-1.5 border border-amber-700/40 bg-white px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-amber-900 hover:bg-amber-100 transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 border border-obsidian bg-white px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-obsidian hover:border-burgundy hover:bg-burgundy hover:text-white transition cursor-pointer"
             >
               <RefreshCw className="size-3" />
               Retry
