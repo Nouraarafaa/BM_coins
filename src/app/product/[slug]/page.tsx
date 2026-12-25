@@ -4,6 +4,8 @@ import { bullionApi } from '../../../services/bullionApi';
 
 export const dynamic = 'force-dynamic';
 
+
+
 interface ProductRouteProps {
   params: Promise<{ slug: string }>;
 }
