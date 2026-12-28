@@ -17,11 +17,20 @@ import type {
   WeightUnit,
 } from '../types';
 
-const DEFAULT_API_BASE_URL = 'http://localhost:8000';
+const DEFAULT_API_BASE_URL = 'http://127.0.0.1:8000';
 
 export function getApiBaseUrl(): string {
-  const raw = process.env.NEXT_PUBLIC_API_BASE_URL || DEFAULT_API_BASE_URL;
-  return raw.replace(/\/+$/, '');
+  const raw = (process.env.NEXT_PUBLIC_API_BASE_URL || '').replace(/\/+$/, '');
+
+  // In local dev browser sessions, use Next.js same-origin rewrite (/api/v1/...)
+  // to avoid localhost vs 127.0.0.1 (IPv6), LAN IP CORS, and PNA blocks.
+  if (typeof window !== 'undefined' && process.env.NODE_ENV !== 'production') {
+    if (!raw || /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(raw)) {
+      return '';
+    }
+  }
+
+  return raw || DEFAULT_API_BASE_URL;
 }
 
 export class BullionApiError extends Error {
@@ -66,11 +75,20 @@ async function apiRequest<T>(
     headers.set('Content-Type', 'application/json');
   }
 
-  const response = await fetch(url, {
-    ...init,
-    headers,
-    cache: init.cache ?? 'no-store',
-  });
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      ...init,
+      headers,
+      cache: init.cache ?? 'no-store',
+    });
+  } catch (err) {
+    throw new BullionApiError(
+      0,
+      'NETWORK_ERROR',
+      err instanceof Error ? err.message : 'Unable to reach the live bullion API.'
+    );
+  }
 
   if (!response.ok) {
     let code = 'API_ERROR';

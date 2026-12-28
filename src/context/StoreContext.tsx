@@ -164,31 +164,64 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
     setSecondsAgo(0);
   }, []);
 
+  const hydrateCatalog = useCallback(async (): Promise<boolean> => {
+    const [cfgRes, liveRes, catsRes, prodsRes] = await Promise.allSettled([
+      bullionApi.getStoreConfig(),
+      bullionApi.getLivePrices(),
+      bullionApi.getCategories(),
+      bullionApi.getProducts(),
+    ]);
+
+    if (cfgRes.status === 'fulfilled') {
+      setStoreConfig(cfgRes.value);
+    }
+    if (liveRes.status === 'fulfilled' && liveRes.value?.spot) {
+      applySpotUpdate(liveRes.value.spot);
+    }
+
+    if (catsRes.status === 'fulfilled' && prodsRes.status === 'fulfilled') {
+      setCategories(catsRes.value);
+      setProducts(prodsRes.value);
+      catalogLoadedRef.current =
+        catsRes.value.length > 0 || prodsRes.value.length > 0;
+      setCatalogError(null);
+      return true;
+    }
+
+    setCatalogError(
+      'Unable to reach the live bullion feed right now. Retrying automatically…'
+    );
+    return false;
+  }, [applySpotUpdate]);
+
   // Hydrate storefront config, live spot, categories, and products from Django API
   useEffect(() => {
     let active = true;
-    Promise.all([
-      bullionApi.getStoreConfig().catch(() => null),
-      bullionApi.getLivePrices().catch(() => null),
+    Promise.allSettled([
+      bullionApi.getStoreConfig(),
+      bullionApi.getLivePrices(),
       bullionApi.getCategories(),
       bullionApi.getProducts(),
     ])
-      .then(([cfg, live, cats, prods]) => {
+      .then(([cfgRes, liveRes, catsRes, prodsRes]) => {
         if (!active) return;
-        if (cfg) setStoreConfig(cfg);
-        setCategories(cats);
-        setProducts(prods);
-        catalogLoadedRef.current = cats.length > 0 || prods.length > 0;
-        if (live?.spot) {
-          applySpotUpdate(live.spot);
+        if (cfgRes.status === 'fulfilled') {
+          setStoreConfig(cfgRes.value);
         }
-        setCatalogError(null);
-      })
-      .catch(() => {
-        if (!active) return;
-        setCatalogError(
-          'Unable to reach the live bullion feed right now. Retrying automatically…'
-        );
+        if (liveRes.status === 'fulfilled' && liveRes.value?.spot) {
+          applySpotUpdate(liveRes.value.spot);
+        }
+        if (catsRes.status === 'fulfilled' && prodsRes.status === 'fulfilled') {
+          setCategories(catsRes.value);
+          setProducts(prodsRes.value);
+          catalogLoadedRef.current =
+            catsRes.value.length > 0 || prodsRes.value.length > 0;
+          setCatalogError(null);
+        } else {
+          setCatalogError(
+            'Unable to reach the live bullion feed right now. Retrying automatically…'
+          );
+        }
       })
       .finally(() => {
         if (active) setIsLoadingCatalog(false);
@@ -200,23 +233,12 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
   }, [applySpotUpdate]);
 
   const refreshLivePrices = useCallback(async () => {
-    try {
-      if (!catalogLoadedRef.current) {
-        const [cfg, live, cats, prods] = await Promise.all([
-          bullionApi.getStoreConfig().catch(() => null),
-          bullionApi.getLivePrices().catch(() => null),
-          bullionApi.getCategories(),
-          bullionApi.getProducts(),
-        ]);
-        if (cfg) setStoreConfig(cfg);
-        setCategories(cats);
-        setProducts(prods);
-        catalogLoadedRef.current = cats.length > 0 || prods.length > 0;
-        if (live?.spot) applySpotUpdate(live.spot);
-        setCatalogError(null);
-        return;
-      }
+    if (!catalogLoadedRef.current) {
+      await hydrateCatalog();
+      return;
+    }
 
+    try {
       const live = await bullionApi.getLivePrices();
       if (live?.spot) {
         applySpotUpdate(live.spot);
@@ -240,7 +262,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
     } catch {
       // Keep last known prices silently on transient network glitches
     }
-  }, [applySpotUpdate]);
+  }, [applySpotUpdate, hydrateCatalog]);
 
   // Real 15s live price polling (pauses when tab is hidden or user pauses live updates)
   useEffect(() => {

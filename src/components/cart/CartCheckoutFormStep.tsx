@@ -4,9 +4,9 @@ import React from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
+  CheckCircle2,
   Loader2,
   Lock,
-  MessageCircle,
   RefreshCw,
 } from 'lucide-react';
 import type {
@@ -412,8 +412,8 @@ export const CartCheckoutFormStep: React.FC<CartCheckoutFormStepProps> = ({
             </>
           ) : (
             <>
-              <MessageCircle className="size-4" />
-              <span>Confirm &amp; Send via WhatsApp</span>
+              <CheckCircle2 className="size-4" />
+              <span>Place Order</span>
             </>
           )}
         </button>

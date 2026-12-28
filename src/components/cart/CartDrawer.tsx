@@ -186,7 +186,7 @@ export const CartDrawer: React.FC = () => {
 
       setIsSubmitting(true);
       try {
-        // Persist-first: create order in Django BEFORE opening WhatsApp
+        // Persist order in Django and show direct in-drawer confirmation
         const response = await bullionApi.createOrder({
           lockToken: quote.lockToken,
           customer: {
@@ -211,10 +211,6 @@ export const CartDrawer: React.FC = () => {
         setQuote(null);
         setRemainingSeconds(0);
         clearCart();
-
-        if (response.whatsappUrl && response.whatsappUrl.startsWith('https://')) {
-          window.open(response.whatsappUrl, '_blank', 'noopener,noreferrer');
-        }
       } catch (err) {
         const mapped = mapCheckoutApiError(err);
         setApiAlert(mapped);

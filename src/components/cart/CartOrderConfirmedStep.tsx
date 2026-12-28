@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { CheckCircle2, ExternalLink, MessageCircle, ShoppingBag } from 'lucide-react';
+import { CheckCircle2, ShoppingBag } from 'lucide-react';
 import type { OrderResponse } from '../../types';
 import { formatUsd } from '../../utils/pricing';
 
@@ -22,13 +22,13 @@ export const CartOrderConfirmedStep: React.FC<CartOrderConfirmedStepProps> = ({
             <CheckCircle2 className="size-6" />
           </div>
           <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-emerald-700">
-            Order Saved
+            Order Received
           </p>
           <h3 className="font-serif-display text-2xl font-semibold text-obsidian">
             #{order.orderNumber}
           </h3>
           <p className="text-xs leading-relaxed text-sterling">
-            Your order inquiry has been saved with our US sales desk. Tap below if WhatsApp did not open automatically.
+            Thank you for your order. A member of our US sales team will contact you shortly to confirm your order and payment method.
           </p>
         </div>
 
@@ -74,24 +74,13 @@ export const CartOrderConfirmedStep: React.FC<CartOrderConfirmedStepProps> = ({
         </div>
       </div>
 
-      <div className="border-t border-[#E6E4DF] bg-white p-6 space-y-2.5">
-        <a
-          href={order.whatsappUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex w-full items-center justify-center gap-2 bg-obsidian px-5 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-white hover:bg-burgundy transition"
-        >
-          <MessageCircle className="size-4" />
-          <span>Open WhatsApp Again</span>
-          <ExternalLink className="size-3.5" />
-        </a>
-
+      <div className="border-t border-[#E6E4DF] bg-white p-6">
         <button
           type="button"
           onClick={onContinueBrowsing}
-          className="inline-flex w-full items-center justify-center gap-2 border border-[#DCDAD3] bg-white px-5 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-obsidian hover:border-obsidian transition cursor-pointer"
+          className="inline-flex w-full items-center justify-center gap-2 bg-obsidian px-5 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-white hover:bg-burgundy transition cursor-pointer"
         >
-          <ShoppingBag className="size-3.5" />
+          <ShoppingBag className="size-4" />
           <span>Continue Browsing</span>
         </button>
       </div>
