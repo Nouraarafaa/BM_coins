@@ -17,20 +17,22 @@ import type {
   WeightUnit,
 } from '../types';
 
-const DEFAULT_API_BASE_URL = 'http://127.0.0.1:8000';
+const DEFAULT_DEV_API_BASE_URL = 'http://127.0.0.1:8000';
+const DEFAULT_PROD_API_BASE_URL = 'https://bmcoins-backend-production.up.railway.app';
 
 export function getApiBaseUrl(): string {
   const raw = (process.env.NEXT_PUBLIC_API_BASE_URL || '').replace(/\/+$/, '');
+  const isProd = process.env.NODE_ENV === 'production';
 
   // In local dev browser sessions, use Next.js same-origin rewrite (/api/v1/...)
   // to avoid localhost vs 127.0.0.1 (IPv6), LAN IP CORS, and PNA blocks.
-  if (typeof window !== 'undefined' && process.env.NODE_ENV !== 'production') {
+  if (typeof window !== 'undefined' && !isProd) {
     if (!raw || /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(raw)) {
       return '';
     }
   }
 
-  return raw || DEFAULT_API_BASE_URL;
+  return raw || (isProd ? DEFAULT_PROD_API_BASE_URL : DEFAULT_DEV_API_BASE_URL);
 }
 
 export class BullionApiError extends Error {
